@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS Book Club — The Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Inter:wght@400;500;600;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Oswald:wght@400;500;700&family=Anton&family=Raleway:wght@300;600&family=Josefin+Sans:wght@300;600&family=Archivo+Black&family=Great+Vibes&family=Kaushan+Script&family=DM+Serif+Display&family=Rye&family=Michroma&family=Montserrat:wght@600;800&family=Courier+Prime:wght@700&family=Permanent+Marker&family=Alegreya+Sans+SC:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a211b; --muted:#6f6257; --paper:#fbf7ef; --cream:#f3e9d6;
+    --grain-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.003' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.05 0 0 0 0 0.08 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --grain-h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.09' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.05 0 0 0 0 0.08 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --wood:#6a3f3c; --wood-l:#86514a; --wood-d:#3f2430;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,sans-serif; color:var(--ink); background:#15122a; overflow-x:hidden}
+
+  .room{position:relative; background:linear-gradient(180deg,#17142e,#1e1a3c 30%,#211c42)}
+  header{text-align:center; padding:36px 20px 10px; color:var(--cream); position:relative; z-index:2}
+  header h1{font-family:Fraunces,serif; font-weight:800; font-size:clamp(30px,4.4vw,52px); margin:0; letter-spacing:-.02em; text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  header p{margin:8px 0 0; font-family:Fraunces,serif; font-style:italic; color:#cbbfe0; font-size:16px}
+  .filters{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:880px; margin:16px auto 0; padding:0 16px}
+  .chip{border:1px solid rgba(220,210,255,.3); background:rgba(220,210,255,.07); color:#e9e3f7; padding:5px 12px; border-radius:999px; font:500 12.5px Inter,sans-serif; cursor:pointer; transition:.15s}
+  .chip:hover{background:rgba(220,210,255,.16)}
+  .chip.on{background:var(--cream); color:#241f45; border-color:var(--cream)}
+
+  /* ================= STAGE (drawn at 1400 × 1000, scaled to fit) ================= */
+  .stage-wrap{position:relative; width:100%; overflow:hidden}
+  .stage{position:absolute; left:0; top:0; width:1400px; height:1000px; transform-origin:top left; transform:scale(var(--s,1))}
+  .wall{position:absolute; inset:0 -600px;
+    background:
+      radial-gradient(ellipse 380px 300px at 1300px 380px, rgba(90,200,230,.16), transparent 70%),
+      radial-gradient(ellipse 300px 360px at 1530px 640px, rgba(255,190,90,.22), transparent 70%),
+      radial-gradient(ellipse 160px 140px at 1190px 590px, rgba(255,200,110,.25), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 70px),
+      linear-gradient(180deg,#1b1736,#25204a 60%,#2a2350)}
+  .cornice{position:absolute; left:-600px; right:-600px; top:0; height:30px; background:linear-gradient(180deg,#120f24,#2e2552 70%,#3a2f63); box-shadow:0 6px 12px rgba(0,0,0,.4)}
+  .floor{position:absolute; left:-600px; right:-600px; bottom:0; height:122px;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0) 35%),
+      radial-gradient(ellipse 520px 90px at 1360px 60px, rgba(255,190,100,.18), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 120px),
+      var(--grain-h) 0 0/600px 60px,
+      linear-gradient(180deg,#3b2335,#2a1828);
+    border-top:6px solid #1f1225}
+  .rug{position:absolute; left:470px; bottom:30px; width:520px; height:70px; border-radius:50%;
+    background:radial-gradient(ellipse, transparent 48%, rgba(255,196,110,.55) 50% 52%, transparent 54% 62%, rgba(255,196,110,.4) 64% 65%, transparent 67%),
+               radial-gradient(ellipse, #6b3550, #4a2240 70%, #34182f);
+    box-shadow:0 0 50px rgba(255,180,90,.15)}
+
+  /* window */
+  .window{position:absolute; left:520px; top:96px; width:360px; height:540px; border:16px solid #4a2c3c; border-bottom-width:12px;
+    background:linear-gradient(90deg,#3a2232,#4a2c3c); box-shadow:0 0 0 4px #2d1a28, 0 20px 40px rgba(0,0,0,.45), inset 0 0 0 2px #2d1a28}
+  .glass{position:absolute; inset:0; overflow:hidden; background:linear-gradient(180deg,#0b2240 0%,#12406a 45%,#1d6a8a 80%,#2a8aa0 100%)}
+  .glass .moon{position:absolute; left:58px; top:60px; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 40% 40%,#fffbe8,#e9f1ff 60%,#bcd3ec); box-shadow:0 0 40px 18px rgba(200,230,255,.3)}
+  .glass .ground{position:absolute; left:-10px; right:-10px; bottom:-20px; height:70px; border-radius:50% 50% 0 0; background:linear-gradient(#eaf4fb,#bcd6e8)}
+  .glass svg.tree{position:absolute; inset:0; width:100%; height:100%}
+  .flake{position:absolute; top:-10px; border-radius:50%; background:#fff; opacity:.9; animation:fall linear infinite}
+  @keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--dx,20px),560px)}}
+  .mullions{position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(90deg, transparent calc(33.33% - 5px), #4a2c3c calc(33.33% - 5px) calc(33.33% + 5px), transparent calc(33.33% + 5px) calc(66.66% - 5px), #4a2c3c calc(66.66% - 5px) calc(66.66% + 5px), transparent calc(66.66% + 5px)),
+      linear-gradient(180deg, transparent calc(25% - 5px), #4a2c3c calc(25% - 5px) calc(25% + 5px), transparent calc(25% + 5px) calc(50% - 5px), #4a2c3c calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px) calc(75% - 5px), #4a2c3c calc(75% - 5px) calc(75% + 5px), transparent calc(75% + 5px))}
+  .glass::after{content:""; position:absolute; inset:0; background:linear-gradient(120deg, rgba(255,255,255,.08), transparent 30%, transparent 70%, rgba(255,255,255,.05))}
+  .sill{position:absolute; left:500px; top:636px; width:400px; height:18px; background:linear-gradient(180deg,#86514a,#5c3540); border-radius:2px; box-shadow:0 8px 12px rgba(0,0,0,.4)}
+  .bench{position:absolute; left:512px; top:654px; width:376px; bottom:116px; background:linear-gradient(180deg,#3a2232,#301b2b);
+    box-shadow:inset 0 0 0 10px #3e2536, inset 0 0 0 12px #2a1726, inset 0 14px 20px rgba(0,0,0,.4)}
+  .window-garland{position:absolute; left:496px; top:70px; pointer-events:none; overflow:visible}
+  .light{animation:twinkle 2.4s infinite ease-in-out}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* lamps, chair, ladder */
+  .deco{position:absolute; pointer-events:none}
+  .deco svg{display:block; overflow:visible}
+
+  /* ================= BOOKCASES ================= */
+  .case-wrap{position:absolute}
+  .crown{height:24px; margin:0 -8px; position:relative; z-index:2;
+    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#9a5e54 0,#7a4844 35%,#5a3238 36%,#7a4844 60%,#4a2a32 100%);
+    border-radius:2px 2px 0 0; box-shadow:0 8px 12px rgba(0,0,0,.45)}
+  .plinth{height:26px; margin:0; position:relative; z-index:2;
+    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#7a4844,#5a3238 25%,#4a2a32 70%,#2e1a22);
+    box-shadow:0 12px 14px rgba(0,0,0,.55)}
+  .case{position:relative; padding:10px 10px 0; display:grid; column-gap:10px;
+    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d));
+    box-shadow:0 30px 50px -10px rgba(0,0,0,.6)}
+  .bay{display:flex; flex-direction:column}
+  .back{position:relative; display:flex; align-items:flex-end; gap:1px; padding:12px 8px 0;
+    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,#1e1220,#2c1a2a 20%,#2c1a2a 80%,#1e1220);
+    box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6)}
+  .back::after{content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:linear-gradient(0deg,rgba(0,0,0,.55),transparent); pointer-events:none}
+  .board{position:relative; height:16px; margin:0 -10px; z-index:2;
+    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#a8695c 0 2px,#86514a 3px,#6a3f3c 60%,#4a2a32)}
+  .plate{position:absolute; left:50%; top:2px; transform:translateX(-50%); padding:0 10px; line-height:11px; white-space:nowrap;
+    background:linear-gradient(180deg,#f5dc93,#c9a24a 45%,#a07a2a 55%,#d8b562); border-radius:2px;
+    box-shadow:0 1px 2px rgba(0,0,0,.6); font:700 8.5px Cinzel,serif; letter-spacing:.18em; color:#4a330b}
+
+  /* ================= SPINES ================= */
+  .spine{position:relative; flex:none; cursor:pointer; border:0; padding:0; background:none;
+    width:var(--w); height:var(--h); transform-origin:bottom center;
+    transition:transform .25s cubic-bezier(.2,.8,.3,1.2), opacity .25s, filter .25s}
+  .face{position:absolute; inset:0; overflow:hidden; border-radius:2px 2px 1px 1px;
+    background:var(--bg); box-shadow:2px 0 3px rgba(0,0,0,.5), -1px 0 2px rgba(0,0,0,.35)}
+  .spine.hc .face{border-radius:4px 4px 2px 2px}
+  .face::after{content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(90deg, rgba(0,0,0,.42), rgba(255,255,255,.16) 22%, rgba(255,255,255,0) 45%, rgba(0,0,0,.1) 75%, rgba(0,0,0,.45)),
+               linear-gradient(180deg, rgba(255,220,170,.10), rgba(0,0,0,.18))}
+  .art{position:absolute; inset:-12px; background:var(--art,none); background-size:auto 115%; background-position:var(--pos,50%) 50%; filter:blur(var(--blur,5px)) saturate(1.15)}
+  .tint{position:absolute; inset:0; background:var(--tint,transparent)}
+  .bandT,.bandB{position:absolute; left:0; right:0; background:var(--band)}
+  .bandT{top:0; height:var(--bt,0)} .bandB{bottom:0; height:var(--bb,0)}
+  .txt{position:absolute; inset:var(--pt,14px) 0 var(--pb,14px); writing-mode:vertical-rl;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap}
+  .ti{font-family:var(--tf); font-weight:var(--tw,700); font-style:var(--ts,normal); color:var(--tc); font-size:var(--tfs); letter-spacing:var(--tls,0); text-transform:var(--tt,none); line-height:1}
+  .au{font-family:var(--af); font-weight:var(--aw,600); color:var(--acol); font-size:var(--afs); letter-spacing:var(--als,.04em); text-transform:var(--at,uppercase); line-height:1}
+  .dot{width:var(--dsz,7px); height:var(--dsz,7px); border-radius:50%; background:var(--dot); flex:none}
+  .spine:hover,.spine:focus-visible{transform:translateY(-12px); outline:none}
+  .spine.lean{transform-origin:bottom left; transform:rotate(var(--lean,-6deg)); margin-left:var(--lm,0px)}
+  .spine.lean:hover{transform:rotate(var(--lean,-6deg)) translateY(-10px)}
+  .back{justify-content:flex-start}
+  .ydiv{flex:none; position:relative; width:9px; align-self:flex-end; border-radius:1px;
+    background:linear-gradient(90deg,#1c3a28,#2e5a3e 50%,#1c3a28); box-shadow:1px 0 2px rgba(0,0,0,.5)}
+  .ydiv span{position:absolute; top:-15px; left:50%; transform:translateX(-50%); padding:2px 5px 3px; border-radius:3px 3px 0 0;
+    background:linear-gradient(180deg,#f5dc93,#c9a24a 60%,#a98330); color:#3e2a06; font:700 9px Cinzel,serif; letter-spacing:.06em; box-shadow:0 -1px 2px rgba(0,0,0,.4); z-index:3}
+  .back > .bookend{flex:none; align-self:flex-end; width:7px; height:120px; margin-left:1px; border-radius:2px 2px 0 0;
+    background:linear-gradient(90deg,#2b2b2b,#6a6a6a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5); position:relative}
+  .back > .bookend::after{content:""; position:absolute; bottom:0; left:0; width:34px; height:5px; background:linear-gradient(180deg,#5a5a5a,#2b2b2b); border-radius:0 2px 0 0}
+  .spine.dim{opacity:.2; filter:grayscale(.8)}
+  .spine.pulled{transform:translateY(-40px) scale(1.04); opacity:0}
+  .ribbon{position:absolute; top:-26px; left:58%; width:7px; height:44px; background:linear-gradient(90deg,#8e1218,#c62a30,#8e1218); z-index:0;
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+  .fav{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:min(18px, calc(var(--w) - 6px)); aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7b53c 60%,#b88516); box-shadow:0 1px 2px rgba(0,0,0,.5);
+    display:grid; place-items:center; font-size:min(10px, calc(var(--w) * .3)); z-index:2}
+
+
+  .spine.lean{transform-origin:bottom left; transform:rotate(var(--lean,-6deg)); margin-left:var(--lm,0px)}
+  .spine.lean:hover{transform:rotate(var(--lean,-6deg)) translateY(-8px)}
+  .spine:hover,.spine:focus-visible{transform:translateY(-8px)}
+  .ydiv{flex:none; position:relative; width:7px; align-self:flex-end; border-radius:1px;
+    background:linear-gradient(90deg,#1c3a28,#2e5a3e 50%,#1c3a28); box-shadow:1px 0 2px rgba(0,0,0,.5)}
+  .ydiv span{position:absolute; top:-13px; left:50%; transform:translateX(-50%); padding:1px 4px 2px; border-radius:3px 3px 0 0;
+    background:linear-gradient(180deg,#f5dc93,#c9a24a 60%,#a98330); color:#3e2a06; font:700 8px Cinzel,serif; letter-spacing:.04em; box-shadow:0 -1px 2px rgba(0,0,0,.4); z-index:3}
+  .bookend{flex:none; align-self:flex-end; width:6px; height:90px; margin-left:1px; border-radius:2px 2px 0 0; position:relative;
+    background:linear-gradient(90deg,#2b2b2b,#7a7a7a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5)}
+  .bookend::after{content:""; position:absolute; bottom:0; left:0; width:26px; height:4px; background:linear-gradient(180deg,#6a6a6a,#2b2b2b); border-radius:0 2px 0 0}
+
+  .tip{position:fixed; z-index:15; pointer-events:none; background:rgba(20,16,38,.92); color:#f3e9d6; padding:7px 10px; border-radius:6px; font:500 12.5px Inter,sans-serif;
+    transform:translate(-50%,-100%); white-space:nowrap; opacity:0; transition:opacity .12s; box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .tip b{font-family:Fraunces,serif; font-weight:600; font-size:14px; display:block}
+  .tip.on{opacity:1}
+  .vignette{position:fixed; inset:0; pointer-events:none; z-index:5; background:radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(5,3,12,.5))}
+
+  /* ================= OPEN BOOK ================= */
+  .overlay{position:fixed; inset:0; background:rgba(20,12,6,.66); backdrop-filter:blur(5px);
+    display:grid; place-items:center; opacity:0; pointer-events:none; transition:opacity .3s; z-index:20; perspective:2200px}
+  .overlay.show{opacity:1; pointer-events:auto}
+  .book{position:relative; width:var(--bw); height:var(--bh); transform-style:preserve-3d;
+    transform:scale(.6) rotateY(20deg); transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .overlay.show .book{transform:scale(1) rotateY(0)}
+  .overlay.open .book{transform:translateX(calc(var(--bw)/2))}
+  .page{position:absolute; inset:0; background:var(--paper); border-radius:2px 8px 8px 2px;
+    box-shadow:0 30px 60px rgba(0,0,0,.5), inset 14px 0 20px -10px rgba(0,0,0,.25);
+    padding:clamp(18px,2.4vw,28px); display:flex; flex-direction:column; overflow:auto}
+  .eyebrow{font:600 11px Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .tag{padding:6px 12px; border-radius:999px; font:600 12.5px Inter,sans-serif; background:#efe6d6; color:#5a3d22}
+  .tag.k{background:#24382d; color:var(--cream)}
+  .page h2{font-family:Fraunces,serif; font-weight:800; font-size:clamp(20px,2.3vw,27px); line-height:1.1; margin:16px 0 6px}
+  .by{color:var(--muted); font-size:14px; margin:0 0 14px}
+  .blurb{font-family:Fraunces,serif; font-size:15px; line-height:1.5; margin:0; color:#4a3e35}
+  .note{margin:14px 0 0; padding:10px 12px; border-left:3px solid #c9a24a; background:#f4ecdc; font-family:Fraunces,serif; font-style:italic; font-size:13.5px; line-height:1.45; color:#4a3e35}
+  .meta{font-size:12px; color:var(--muted); margin:14px 0 16px; line-height:1.6}
+  .gr{margin-top:auto; display:inline-flex; align-items:center; gap:8px; align-self:flex-start;
+    background:#382110; color:#f4f1ea; padding:11px 16px; border-radius:6px; text-decoration:none; font:600 14px Inter,sans-serif}
+  .gr:hover{background:#58371f}
+  .cover{position:absolute; inset:0; transform-origin:left center; transform-style:preserve-3d; transition:transform 1s cubic-bezier(.6,.05,.25,1) .1s}
+  .overlay.open .cover{transform:rotateY(-178deg)}
+  .front,.backside{position:absolute; inset:0; backface-visibility:hidden; border-radius:2px 8px 8px 2px}
+  .front{background-size:100% 100%; box-shadow:0 30px 60px rgba(0,0,0,.5), inset 6px 0 8px -2px rgba(255,255,255,.25), inset 12px 0 0 -6px rgba(0,0,0,.18)}
+  .backside{transform:rotateY(180deg); background:var(--paper); border-radius:8px 2px 2px 8px;
+    box-shadow:inset -14px 0 20px -10px rgba(0,0,0,.25); display:grid; place-items:center; text-align:center; padding:24px}
+  .bookplate{border:1.5px solid #b9a88f; padding:20px 16px; border-radius:4px; font-family:Fraunces,serif; color:#6f6257}
+  .bookplate b{display:block; font-size:20px; color:var(--ink); margin:6px 0}
+  .close{position:fixed; top:18px; right:22px; background:#f8f3ea; border:0; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; color:var(--ink)}
+
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+</style>
+</head>
+<body>
+<div class="room">
+  <header>
+    <h1>The JS Book Club Library</h1>
+    <p>Besties in life and in literature · filling these shelves together since January 2023</p>
+    <div class="filters" id="filters"></div>
+  </header>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <div class="wall"></div><div class="cornice"></div>
+      <div class="window"><div class="glass" id="glass"><div class="moon"></div><div class="ground"></div></div><div class="mullions"></div></div>
+      <div class="sill"></div><div class="bench"></div>
+      <div class="floor"></div><div class="rug"></div>
+      <div id="cases"></div>
+      <div id="decor"></div>
+    </div>
+  </div>
+</div>
+<div class="vignette"></div>
+<div class="tip" id="tip"></div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <button class="close" id="close" aria-label="Close">✕</button>
+  <div class="book" id="book">
+    <div class="page" id="page"></div>
+    <div class="cover"><div class="front" id="front"></div><div class="backside"><div class="bookplate">From the library of<b>JS Book Club</b><span id="plateNo"></span></div></div></div>
+  </div>
+</div>
+
+<script>
+const F = { cin:"Cinzel,serif", cor:"'Cormorant Garamond',serif", pf:"'Playfair Display',serif", osw:"Oswald,sans-serif",
+  anton:"Anton,sans-serif", ral:"Raleway,sans-serif", jos:"'Josefin Sans',sans-serif", arch:"'Archivo Black',sans-serif",
+  vibes:"'Great Vibes',cursive", kau:"'Kaushan Script',cursive", dms:"'DM Serif Display',serif", rye:"Rye,serif",
+  mic:"Michroma,sans-serif", mont:"Montserrat,sans-serif", cour:"'Courier Prime',monospace", pm:"'Permanent Marker',cursive",
+  ale:"'Alegreya Sans SC',sans-serif", inter:"Inter,sans-serif" };
+const img = n => `url(covers/${String(n).padStart(2,"0")}.jpg)`;
+
+/* Books keyed by cover number (covers/NN.jpg).
+   tags = the club's own genre labels from the Canva page. dims = [w, h, spine] in inches (edition pictured). */
+const LIB = {
+ 1:{t:"A Little Life",a:"Hanya Yanagihara",tags:["Fiction"],dims:[5.2,8,1.6],fav:1,blurb:"Four friends in New York, and the long shadow one of them can't escape.",
+   note:"A Little Life is one of those books whose characters stay with you long after you've finished reading, especially if you live in New York City. Sometimes I'll be walking down a street and suddenly find myself thinking about Jude.",
+   sp:{bg:img(1),base:"#1d3446",pos:"45%",tint:"rgba(20,40,58,.35)",tf:F.cin,tc:"#f4f1ea",tt:"uppercase",tls:".06em",af:F.cin,acol:"#f4f1ea",order:"ta"}},
+ 2:{t:"The Lonely City",a:"Olivia Laing",tags:["Art","Nonfiction"],dims:[5.5,8.25,0.85],blurb:"Loneliness in New York, read through Hopper, Warhol and Wojnarowicz.",
+   sp:{bg:img(2),base:"#4a2a2a",pos:"30%",tint:"rgba(40,20,20,.45)",tf:F.arch,tw:400,tc:"#fff",tt:"uppercase",af:F.inter,acol:"#f2e6d8",order:"at"}},
+ 3:{t:"Frankenstein",a:"Mary Shelley",tags:["Classics","Fiction"],dims:[5.5,8.5,0.65],fav:1,blurb:"The original 1818 tale of a creator and the creature he abandons.",
+   sp:{bg:"linear-gradient(#5a2018,#4a1a14 60%,#1d1517 75%)",tf:F.cin,tc:"#fff",af:F.inter,aw:300,at:"none",acol:"#e8e0dc",order:"ta",pb:"30px"}},
+ 4:{t:"The Body Keeps the Score",a:"Bessel van der Kolk, M.D.",tags:["Psychology","Nonfiction"],dims:[5.5,8.4,1.0],blurb:"How trauma reshapes body and brain, and paths toward healing.",
+   sp:{bg:"#417dbc",tf:F.cor,tc:"#111",tt:"uppercase",tls:".12em",af:F.cor,acol:"#111",order:"ta",dot:"#f2d24b"}},
+ 5:{t:"The Emperor of All Maladies",a:"Siddhartha Mukherjee",tags:["Medicine","Nonfiction"],dims:[6,9,1.35],blurb:"A 'biography' of cancer, from ancient Egypt to modern labs.",
+   sp:{bg:img(5),base:"#e6d8bc",pos:"2%",tf:F.cor,tw:600,tc:"#2b241c",tt:"uppercase",tls:".18em",af:F.cor,acol:"#2b241c",als:".18em",order:"ta"}},
+ 6:{t:"Where Do We Go from Here: Chaos or Community?",a:"Martin Luther King, Jr.",tags:["History","Nonfiction"],dims:[4.2,7,0.6],blurb:"King's last book: a vision for the movement after legal victories.",
+   sp:{bg:"#f1ecdb",tf:F.pf,ts:"italic",tc:"#1a1a1a",af:F.pf,at:"none",aw:700,acol:"#d0532a",order:"ta",short:"Where Do We Go from Here"}},
+ 7:{t:"My Brilliant Friend",a:"Elena Ferrante",tags:["Historical Fiction"],dims:[5.3,8.25,0.9],blurb:"Lila and Elena, a lifelong friendship forged in postwar Naples.",
+   sp:{bg:"linear-gradient(#fff 0 55%, #c97f86 55%)",tf:F.pf,tw:900,tc:"#fff",af:F.pf,aw:900,at:"none",acol:"#111",order:"at"}},
+ 8:{t:"Midnight's Children",a:"Salman Rushdie",tags:["Magical Realism","Historical Fiction"],dims:[5.2,8,1.2],blurb:"Born at the stroke of India's independence, and bound to its fate.",
+   sp:{bg:"#fff9ec",band:"#d6343a",bt:"16px",bb:"16px",pt:"26px",pb:"26px",tf:F.cin,tc:"#1f7f8f",tt:"uppercase",tls:".08em",af:F.cin,acol:"#1f7f8f",order:"at",dot:"#d6343a"}},
+ 9:{t:"The Poppy War",a:"R.F. Kuang",tags:["Fantasy","Fiction"],dims:[6,9,1.3],blurb:"A war orphan, a military academy and a god-fuelled power. Book One.",
+   sp:{bg:img(9),base:"#e0532a",pos:"62%",tint:"rgba(230,80,38,.25)",tf:F.ral,tw:300,tc:"#fff",tt:"uppercase",tls:".04em",af:F.ral,acol:"#fff",order:"at"}},
+ 10:{t:"The Dragon Republic",a:"R.F. Kuang",tags:["Fantasy","Fiction"],dims:[6,9,1.5],blurb:"Rin joins a rebellion and questions whom she's fighting for. Book Two.",
+   sp:{bg:img(10),base:"#1a64a0",pos:"60%",tint:"rgba(22,106,170,.25)",tf:F.ral,tw:300,tc:"#fff",tt:"uppercase",tls:".04em",af:F.ral,acol:"#fff",order:"at"}},
+ 11:{t:"1984",a:"George Orwell",tags:["Classics","Fiction"],dims:[5.3,8,0.8],blurb:"Big Brother is watching, and Winston Smith starts to keep a diary.",
+   sp:{bg:"radial-gradient(ellipse at 50% 30%, #4a4a4a, #141414 70%)",tf:F.cor,tc:"#f3f1ec",tls:".35em",af:F.cor,acol:"#d8d4cc",als:".2em",order:"ta",dot:"#d11a2a"}},
+ 12:{t:"The Mountain in the Sea",a:"Ray Nayler",tags:["Science Fiction"],dims:[5.5,8.25,1.05],blurb:"Scientists race to understand an octopus species with a language.",
+   sp:{bg:img(12),base:"#2b5a4c",pos:"8%",tint:"rgba(20,60,50,.35)",tf:F.ale,tw:800,tc:"#fbe3d3",af:F.ale,aw:800,acol:"#fff",order:"at"}},
+ 13:{t:"Babel",a:"R.F. Kuang",tags:["Dark Academia","Historical Fiction"],dims:[6.1,9.25,1.7],hc:1,blurb:"Oxford, 1830s: translation is magic, and magic runs the Empire.",
+   sp:{bg:img(13),base:"#121112",pos:"50%",tint:"rgba(0,0,0,.35)",tf:F.cin,tc:"#d4ac4f",tt:"uppercase",tls:".1em",af:F.cin,acol:"#d4ac4f",order:"at"}},
+ 14:{t:"Yellowface",a:"R.F. Kuang",tags:["Fiction"],dims:[6,9,1.15],hc:1,blurb:"A stolen manuscript and the publishing industry's ugliest corners.",
+   sp:{bg:"#f6d200",tf:F.anton,tw:400,tc:"#111",tt:"uppercase",tls:".02em",af:F.cour,acol:"#111",order:"ta"}},
+ 15:{t:"Gray Matters",a:"Theodore H. Schwartz",tags:["Medicine","Nonfiction"],dims:[6,9,1.2],hc:1,audio:1,blurb:"A neurosurgeon's frank account of operating on the brain.",
+   sp:{bg:"linear-gradient(90deg,#86bfe8,#9acdf0)",tf:F.osw,tw:500,tc:"#fff",tt:"uppercase",tls:".06em",af:F.osw,aw:500,acol:"#fff",order:"ta"}},
+ 16:{t:"Piranesi",a:"Susanna Clarke",tags:["Fantasy"],dims:[5.5,8.25,0.75],blurb:"A man lives in an infinite House of halls, statues and tides.",
+   sp:{bg:img(16),base:"#262c6e",pos:"12%",tint:"rgba(20,24,80,.3)",tf:F.cin,tc:"#efe2c2",tt:"uppercase",tls:".08em",af:F.cin,acol:"#d6b35a",order:"at"}},
+ 17:{t:"These Truths",a:"Jill Lepore",tags:["History","Nonfiction"],dims:[6.1,9.25,1.9],blurb:"A sweeping one-volume history of the United States.",
+   sp:{bg:"#f1e9d8",tf:F.osw,tc:"#3b4a6b",tt:"uppercase",af:F.osw,aw:700,acol:"#b3343b",order:"ta"}},
+ 18:{t:"The Vegetarian",a:"Han Kang",tags:["Fiction"],dims:[5.2,8,0.5],blurb:"A woman stops eating meat, and her family comes apart.",
+   sp:{bg:"#ef5259",tf:F.jos,tw:300,tc:"#fff",tt:"uppercase",tls:".15em",af:F.jos,acol:"#fff",order:"ta"}},
+ 19:{t:"The Secret History",a:"Donna Tartt",tags:["Dark Academia","Fiction"],dims:[5.2,8,1.2],blurb:"Classics students at a Vermont college, and the murder they commit.",
+   sp:{bg:img(19),base:"#9c8250",pos:"55%",tint:"rgba(120,95,50,.25)",tf:F.cin,tc:"#1a1610",tt:"uppercase",tls:".18em",af:F.cin,acol:"#1a1610",als:".14em",order:"at"}},
+ 20:{t:"Verity",a:"Colleen Hoover",tags:["Thriller"],dims:[5.5,8.25,0.85],blurb:"A struggling writer finds a chilling autobiography in a famous author's home.",
+   sp:{bg:img(20),base:"#0d1d17",pos:"20%",tint:"rgba(5,20,15,.45)",tf:F.vibes,tw:400,tc:"#dcc679",tscale:1.35,af:F.osw,aw:700,acol:"#efe6c6",als:".12em",order:"ta"}},
+ 21:{t:"Small Things Like These",a:"Claire Keegan",tags:["Fiction"],dims:[5,7.5,0.35],blurb:"Christmas 1985 in an Irish town, and one man's quiet act of conscience.",
+   sp:{bg:"#0d7a3c",tf:F.cor,tw:600,tc:"#fff",tt:"uppercase",tls:".1em",af:F.cor,acol:"#e7f2ea",order:"ta"}},
+ 22:{t:"Pet Sematary",a:"Stephen King",tags:["Horror","Fiction"],dims:[6.4,9.5,1.4],hc:1,blurb:"Sometimes dead is better.",
+   sp:{bg:"linear-gradient(#120b09,#2a120c 55%,#6a1a0e 85%,#120b09)",tf:F.pm,tw:400,tc:"#f3ead6",af:F.anton,aw:400,acol:"#d9231a",als:".03em",order:"at"}},
+ 23:{t:"Why We Sleep",a:"Matthew Walker, PhD",tags:["Health","Nonfiction"],dims:[5.5,8.4,1.0],fav:1,blurb:"The science of sleep and dreams, and what we lose without them.",
+   note:"This book makes a convincing case that getting enough sleep isn't wasted time, it is essential to functioning well while we are awake. And, unfortunately, it also made me realize that my mom may have been right all along hahaha",
+   sp:{bg:img(23),base:"#05284f",pos:"4%",tf:F.pf,tc:"#fff",af:F.pf,at:"none",acol:"#f1e2b2",order:"ta",pb:"32px"}},
+ 24:{t:"Animal Farm",a:"George Orwell",tags:["Classics","Fiction"],dims:[5.2,8,0.45],blurb:"All animals are equal, but some are more equal than others.",
+   sp:{bg:"linear-gradient(#292622 0 72%, #f0a6cf 72%)",tf:F.kau,tw:400,tc:"#fff",at:"none",af:F.kau,aw:400,acol:"#292622",order:"ta"}},
+ 25:{t:"Educated",a:"Tara Westover",tags:["Memoir","Nonfiction"],dims:[6.4,9.5,1.3],hc:1,fav:1,blurb:"From a survivalist family in Idaho to a PhD at Cambridge.",
+   sp:{bg:"#f4efdd",band:"linear-gradient(#e9a43a,#a32a2c)",bb:"22%",bt:"6px",tf:F.dms,tw:400,tc:"#1c4b8c",af:F.inter,aw:600,acol:"#fff",als:".2em",order:"ta",pb:"34px"}},
+ 26:{t:"Attached",a:"Amir Levine & Rachel Heller",tags:["Psychology","Nonfiction"],dims:[5.5,8.4,0.8],blurb:"Attachment theory and how it shapes adult relationships.",
+   sp:{bg:"#fbfbfa",tf:F.pf,tc:"#c0392b",af:F.cor,acol:"#666",order:"ta",dot:"#d4402c",short:"Attached."}},
+ 27:{t:"What I Talk About When I Talk About Running",a:"Haruki Murakami",tags:["Memoir","Nonfiction"],dims:[5.2,8,0.45],blurb:"Murakami on running, writing and getting older.",
+   sp:{bg:"linear-gradient(#dde8ea,#aac3c4 55%,#4d8aa3)",tf:F.jos,tw:600,tc:"#2e3a6b",tt:"uppercase",tls:".06em",af:F.jos,acol:"#fff",order:"ta"}},
+ 28:{t:"The Year of Magical Thinking",a:"Joan Didion",tags:["Grief","Nonfiction"],dims:[5.2,8,0.6],blurb:"A year of mourning after her husband's sudden death.",
+   sp:{bg:"#fdf1cf",tf:F.cor,tc:"#1d1d1d",tt:"uppercase",tls:".2em",af:F.cor,aw:700,acol:"#2e4a7a",als:".2em",order:"at"}},
+ 29:{t:"The Burning God",a:"R.F. Kuang",tags:["Fantasy","Fiction"],dims:[6,9,1.45],blurb:"The final reckoning of the Poppy War trilogy. Book Three.",
+   sp:{bg:img(29),base:"#a091b8",pos:"60%",tint:"rgba(167,151,188,.3)",tf:F.ral,tw:300,tc:"#16121f",tt:"uppercase",tls:".04em",af:F.ral,acol:"#fff",order:"at"}},
+ 30:{t:"Slouching Towards Bethlehem",a:"Joan Didion",tags:["Essays","Nonfiction"],dims:[5.5,8.25,0.65],blurb:"Essays on 1960s California and the center that would not hold.",
+   sp:{bg:"#fff6e2",tf:F.rye,tw:400,tc:"#e0207a",af:F.rye,aw:400,acol:"#111",order:"at",band:"#f6d10e",bb:"10px"}},
+ 31:{t:"I, Robot",a:"Isaac Asimov",tags:["Classics","Science Fiction"],dims:[4.2,6.9,0.75],blurb:"Nine stories built on the Three Laws of Robotics.",
+   sp:{bg:"linear-gradient(90deg,#b7240f,#d0361a)",tf:F.mic,tw:400,tc:"#120a08",tt:"uppercase",af:F.mic,aw:400,acol:"#120a08",order:"at"}},
+ 32:{t:"The Silent Patient",a:"Alex Michaelides",tags:["Thriller"],dims:[5.1,7.8,0.95],blurb:"She shot her husband, then never spoke another word.",
+   sp:{bg:"linear-gradient(#e8f2f6,#bcd9e5 45%,#2d7fa0 80%)",tf:F.mont,tw:800,tc:"#d8222a",tt:"uppercase",af:F.mont,aw:600,acol:"#fff",order:"ta"}},
+ 33:{t:"Crime and Punishment",a:"Fyodor Dostoevsky",tags:["Classics","Fiction"],dims:[5.2,8,1.25],current:1,blurb:"Raskolnikov commits a murder and cannot outrun his conscience.",
+   sp:{bg:"#f8f5ee",band:"#111",bt:"22%",pt:"25%",tf:F.osw,tw:700,tc:"#111",tt:"uppercase",af:F.cour,acol:"#fff",order:"ta",auTop:1}},
+};
+
+
+/* Order on the Canva page (newest year first). */
+const YEARS = [
+  {y:2026, books:[33,21,27,18,32,16,20,7,15,22]},
+  {y:2025, books:[6,4,30,9,10,29,3]},
+  {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
+  {y:2023, books:[25,17,12,13,8]},
+];
+/* The shelves fill up over time, so they run oldest → newest: Canva order read backwards.
+   The current read ends up last, right next to the bookend. */
+const SHELF_ORDER = [...YEARS].reverse().map(Y => ({y:Y.y, books:[...Y.books].reverse()}));
+const yearOf = {}; YEARS.forEach(Y => Y.books.forEach(n => yearOf[n] = Y.y));
+const kind = b => b.tags.includes("Nonfiction") ? "Nonfiction" : "Fiction";
+const gr = b => "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t + " " + b.a);
+
+/* ---------- spines ---------- */
+const spines = {};
+for (const [n, b] of Object.entries(LIB)) {
+  const s = b.sp, el = document.createElement("button");
+  el.className = "spine" + (b.hc ? " hc" : ""); el.dataset.n = n;
+  el.setAttribute("aria-label", `${b.t} by ${b.a}`);
+  const isImg = s.bg.startsWith("url(");
+  const vars = {"--bg":isImg ? s.base : s.bg,"--art":isImg ? s.bg : null,"--pos":s.pos,"--tint":s.tint,"--tf":s.tf,"--tw":s.tw,"--ts":s.ts,"--tc":s.tc,"--tt":s.tt,"--tls":s.tls,
+    "--af":s.af,"--aw":s.aw,"--acol":s.acol,"--at":s.at,"--als":s.als,"--band":s.band,"--bt":s.bt,"--bb":s.bb,"--pt":s.pt,"--pb":s.pb,"--dot":s.dot};
+  for (const [k,v] of Object.entries(vars)) if (v != null) el.style.setProperty(k, v);
+  if (b.fav && !s.pb) el.style.setProperty("--pb", "30px");
+  const title = `<span class="ti">${s.short || b.t}</span>`;
+  const author = `<span class="au">${s.auTop ? b.a.split(" ").slice(-1)[0] : b.a}</span>`;
+  const dot = s.dot ? `<span class="dot"></span>` : "";
+  let inner = s.order === "at" ? author + title + dot : title + author + dot;
+  if (s.auTop) inner = title + `<span></span>`;
+  el.innerHTML = (b.current ? `<span class="ribbon" title="Currently reading"></span>` : "") +
+    `<span class="face"><span class="art"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
+    (s.auTop ? `<span class="txt" style="inset:8px 0 auto;height:calc(var(--h)*.2 - 8px);justify-content:center">${author}</span>` : "") +
+    (b.fav ? `<span class="fav" title="Club favourite">👍</span>` : "") + `</span>`;
+  spines[n] = el;
+}
+
+
+/* ---------- wall of bookcases ---------- */
+const PX = 17.5, DIV = 8, TOP = 30, FLOOR = 880, PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10;
+let bays = [], G = {};
+function makeCase(x, y, w, rows, plinth){
+  const cols = Math.max(1, Math.round((w - 2 * PAD) / 150));
+  const inner = (w - 2 * PAD - (cols - 1) * GAP) / cols - 16;
+  const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${x}px;top:${y}px;width:${w}px`;
+  el.innerHTML = `<div class="case" style="grid-template-columns:repeat(${cols},1fr)"></div>` + (plinth ? `<div class="plinth"></div>` : "");
+  const c = el.firstChild, grid = [];
+  for (let r = 0; r < rows; r++) { grid.push([]);
+    for (let k = 0; k < cols; k++) {
+      const bay = document.createElement("div"); bay.className = "bay";
+      const back = document.createElement("div"); back.className = "back"; back.style.minHeight = G.bayH + "px";
+      const board = document.createElement("div"); board.className = "board";
+      bay.append(back, board); c.appendChild(bay); grid[r].push({back, board, inner});
+    } }
+  document.getElementById("cases").appendChild(el);
+  return grid;
+}
+function buildWall(){
+  document.getElementById("cases").innerHTML = "";
+  const SW = G.SW, winW = 400, winL = Math.round(SW / 2 - winW / 2);
+  const rows = 4;
+  G.bayH = (FLOOR - TOP - PAD - PLINTH) / rows - BOARD;
+  G.winL = winL; G.winW = winW; G.winTop = 96;
+  const left = makeCase(0, TOP, winL, rows, true);
+  const right = makeCase(winL + winW, TOP, SW - winL - winW, rows, true);
+  // fill order: straight across the whole wall, one shelf row at a time
+  bays = [];
+  for (let r = 0; r < rows; r++) bays.push(...left[r], ...right[r]);
+  // window furniture follows the wall
+  const win = document.querySelector(".window");
+  win.style.cssText = `left:${winL}px;top:${G.winTop}px;width:${winW}px;height:${636 - G.winTop}px`;
+  document.querySelector(".sill").style.cssText = `left:${winL - 10}px;width:${winW + 20}px`;
+  document.querySelector(".bench").style.cssText = `left:${winL + 6}px;width:${winW - 12}px`;
+  document.querySelector(".rug").style.left = (SW / 2 - 250) + "px";
+}
+
+function fillShelves(){
+  const bw = n => LIB[n].dims[2] * PX + (LIB[n].hc ? 2 : 0);
+  const items = [];
+  SHELF_ORDER.forEach((Y, i) => { if (i) items.push({div:Y.y}); Y.books.forEach(n => items.push({n, y:Y.y})); });
+  const wOf = it => (it.div ? DIV : bw(it.n)) + 1;
+  const groups = [[]]; let used = 0;
+  items.forEach(it => {
+    if (used + wOf(it) > bays[groups.length - 1].inner && groups.at(-1).length) { groups.push([]); used = 0; }
+    groups.at(-1).push(it); used += wOf(it);
+  });
+  groups.forEach((Gr, gi) => {
+    const {back, board, inner} = bays[gi], isLast = gi === groups.length - 1;
+    const raw = Gr.filter(it => !it.div).reduce((t, it) => t + bw(it.n), 0);
+    const fixed = Gr.filter(it => it.div).length * (DIV + 1) + Gr.filter(it => !it.div).length;
+    const f = isLast ? 1 : Math.min(1.15, Math.max(1, (inner - 1 - fixed) / raw));
+    let usedW = fixed, lastEl = null;
+    Gr.forEach(it => {
+      if (it.div) { back.insertAdjacentHTML("beforeend", `<span class="ydiv" style="height:${(7.2 * PX).toFixed(1)}px"><span>${it.div}</span></span>`); return; }
+      const b = LIB[it.n], el = spines[it.n];
+      const w = bw(it.n) * f, h = b.dims[1] * PX + (b.hc ? 3 : 0);
+      usedW += w;
+      el.style.setProperty("--w", w + "px"); el.style.setProperty("--h", h + "px");
+      el.style.setProperty("--tfs", Math.min((b.sp.short || b.t).length > 26 ? 12 : 16, w * 0.45) * (b.sp.tscale || 1) + "px");
+      el.style.setProperty("--afs", Math.min(9, w * 0.28) + "px");
+      el.style.setProperty("--pt", "6px"); if (!b.fav) el.style.setProperty("--pb", "6px");
+      el.classList.remove("lean"); el.style.removeProperty("--lm"); el.style.removeProperty("--lean");
+      back.appendChild(el); lastEl = {el, h};
+    });
+    const gap = inner - usedW - 1;
+    if (isLast) back.insertAdjacentHTML("beforeend", `<span class="bookend" title="Next book goes here"></span>`);
+    else if (lastEl && gap > 3) {
+      const g = Math.min(gap, lastEl.h * .16);
+      lastEl.el.classList.add("lean"); lastEl.el.style.setProperty("--lm", g + "px");
+      lastEl.el.style.setProperty("--lean", -(Math.asin(g / lastEl.h) * 180 / Math.PI).toFixed(2) + "deg");
+    }
+    const yrs = [...new Set(Gr.filter(it => !it.div).map(it => it.y))];
+    board.innerHTML = `<span class="plate">${yrs.join(" · ")}</span>`;
+  });
+  requestAnimationFrame(() => Object.values(spines).forEach(el => el.querySelectorAll(".txt").forEach(t => {
+    for (let k = 0; k < 30 && t.scrollHeight > t.clientHeight + 1; k++) {
+      const cs = getComputedStyle(el);
+      el.style.setProperty("--tfs", parseFloat(cs.getPropertyValue("--tfs")) * .93 + "px");
+      el.style.setProperty("--afs", Math.max(5, parseFloat(cs.getPropertyValue("--afs")) * .95) + "px");
+    }
+  })));
+}
+
+/* ---------- scene pieces ---------- */
+let rs = 5; const rand = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+function drawScene(){
+  // bare tree + snow outside the window
+  const glass = document.getElementById("glass");
+  let paths = "";
+  const branch = (x, y, len, ang, w, d) => {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    paths += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q ${((x+x2)/2 + (rand()-.5)*10).toFixed(1)} ${((y+y2)/2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(1)}"/>`;
+    if (d <= 0 || len < 8) return;
+    const n = 2 + (rand() > .6 ? 1 : 0);
+    for (let i = 0; i < n; i++) branch(x2, y2, len * (.62 + rand() * .18), ang + (rand() - .5) * 1.25, w * .62, d - 1);
+  };
+  branch(250, 560, 150, -Math.PI / 2 - .12, 16, 6);
+  branch(60, 560, 90, -Math.PI / 2 + .1, 8, 5);
+  glass.insertAdjacentHTML("beforeend", `<svg class="tree" viewBox="0 0 328 512" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#0a1f33" stroke-linecap="round" opacity=".9">${paths}</g></svg>`);
+  let flakes = "";
+  for (let i = 0; i < 70; i++) { const s = 1.5 + rand() * 2.5;
+    flakes += `<span class="flake" style="left:${(rand()*100).toFixed(1)}%;width:${s}px;height:${s}px;--dx:${((rand()-.5)*60).toFixed(0)}px;animation-duration:${(7 + rand()*9).toFixed(1)}s;animation-delay:-${(rand()*16).toFixed(1)}s"></span>`; }
+  glass.insertAdjacentHTML("beforeend", flakes);
+
+  // garland over the window
+  const W = 408, d = `M0 40 C 6 14, 14 12, 24 12 Q ${W/4} 56 ${W/2} 12 Q ${3*W/4} 56 ${W - 24} 12 C ${W - 14} 12, ${W - 6} 14, ${W} 40`;
+  let g = `<svg class="window-garland" style="left:${G.winL - 4}px;top:${G.winTop - 26}px" width="${W}" height="90" viewBox="0 0 ${W} 90"><defs>
+    <filter id="pine" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
+    <filter id="bloom" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <path id="gp" d="${d}" fill="none" stroke="#123a22" stroke-width="20" stroke-linecap="round" filter="url(#pine)"/>
+    <path d="${d}" fill="none" stroke="#2a6a3e" stroke-width="10" stroke-linecap="round" filter="url(#pine)" stroke-dasharray="3 3"/></svg>`;
+  const decor = document.getElementById("decor");
+  decor.insertAdjacentHTML("beforeend", g);
+  const p = decor.querySelector("#gp"), L = p.getTotalLength(); let lights = "";
+  for (let s = 10; s < L - 6; s += 20) { const pt = p.getPointAtLength(s), dy = (rand() - .5) * 8;
+    lights += `<g class="light" style="animation-delay:${(rand()*2.4).toFixed(2)}s"><circle cx="${pt.x}" cy="${pt.y + dy}" r="6" fill="#ffd27a" opacity=".6" filter="url(#bloom)"/><circle cx="${pt.x}" cy="${pt.y + dy}" r="2.2" fill="#fffbe8"/></g>`; }
+  decor.querySelector(".window-garland").insertAdjacentHTML("beforeend", lights);
+
+  // wreath on the window
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 45}px;top:${G.winTop + 110}px"><svg width="90" height="100" viewBox="0 0 90 100">
+    <circle cx="45" cy="45" r="30" fill="none" stroke="#123a22" stroke-width="18" filter="url(#pine)"/>
+    <circle cx="45" cy="45" r="30" fill="none" stroke="#2a6a3e" stroke-width="9" stroke-dasharray="3 4" filter="url(#pine)"/>
+    ${[0,1,2,3,4,5,6,7].map(i => { const a = i * Math.PI / 4 + .3; return `<circle cx="${45 + 30*Math.cos(a)}" cy="${45 + 30*Math.sin(a)}" r="3.2" fill="#c41e26"/>`; }).join("")}
+    <path d="M45 74 l-16 -10 l2 16 z M45 74 l16 -10 l-2 16 z" fill="#b3141c"/><path d="M42 76 l-8 20 M48 76 l8 20" stroke="#b3141c" stroke-width="5"/><circle cx="45" cy="74" r="5" fill="#d0262f"/></svg></div>`);
+
+  // table lamp on the sill
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.winL + 40}px;top:556px"><svg width="70" height="82" viewBox="0 0 70 82">
+    <ellipse cx="35" cy="20" rx="60" ry="50" fill="rgba(255,200,110,.18)"/>
+    <path d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/><path d="M14 10 h42 l10 30 h-62 z" fill="url(#none)" opacity=".2"/>
+    <rect x="32" y="40" width="6" height="30" fill="#c9963a"/><ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></div>`);
+
+  // ladder leaning on the left bookcase
+  let rungs = ""; for (let y = 60; y < 860; y += 58) rungs += `<rect x="10" y="${y}" width="56" height="7" rx="2" fill="#7a4a2c"/>`;
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW - 112}px;top:22px;transform:rotate(-3deg);transform-origin:bottom center"><svg width="76" height="880" viewBox="0 0 76 880">
+    <rect x="2" y="0" width="10" height="880" rx="3" fill="#8a5634"/><rect x="64" y="0" width="10" height="880" rx="3" fill="#6e4128"/>${rungs}
+    <path d="M2 4 q -8 -2 -4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/><path d="M74 4 q 8 -2 4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/>
+    <circle cx="7" cy="874" r="6" fill="#2b2b2b"/><circle cx="69" cy="874" r="6" fill="#2b2b2b"/></svg></div>`);
+
+  // armchair
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 10}px;top:648px"><svg width="200" height="240" viewBox="0 0 200 240"><defs>
+    <linearGradient id="vel" x1="0" x2="1"><stop offset="0" stop-color="#5d9de8"/><stop offset=".6" stop-color="#3a74c4"/><stop offset="1" stop-color="#25509a"/></linearGradient>
+    <linearGradient id="vel2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6fb0f2"/><stop offset="1" stop-color="#2f64b2"/></linearGradient></defs>
+    <ellipse cx="100" cy="232" rx="92" ry="8" fill="rgba(0,0,0,.45)"/>
+    <path d="M40 30 q 60 -40 120 0 v 110 h -120 z" fill="url(#vel)"/>
+    <path d="M60 40 v90 M100 30 v100 M140 40 v90" stroke="#2b5aa6" stroke-width="2" opacity=".6"/>
+    <rect x="44" y="128" width="112" height="40" rx="14" fill="url(#vel2)"/>
+    <path d="M8 104 q 0 -22 26 -22 q 24 0 24 24 v 92 h -50 z" fill="url(#vel)"/><ellipse cx="33" cy="98" rx="24" ry="14" fill="#6fb0f2"/>
+    <path d="M142 104 q 0 -24 24 -24 q 26 0 26 22 v 96 h -50 z" fill="url(#vel)"/><ellipse cx="167" cy="96" rx="24" ry="14" fill="#5d9de8"/>
+    <rect x="8" y="166" width="184" height="34" rx="6" fill="#2a58a4"/>
+    <path d="M22 200 l-6 30 h10 l6 -30 z M170 200 l6 30 h10 l-6 -30 z" fill="#4a2a1c"/></svg></div>`);
+
+  // stack of plain books by the chair
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 84}px;top:834px"><svg width="70" height="50" viewBox="0 0 70 50">
+    <rect x="2" y="34" width="62" height="14" rx="2" fill="#3a5a8a"/><rect x="2" y="34" width="62" height="3" fill="#f1e8d6" opacity=".7"/>
+    <rect x="6" y="20" width="56" height="14" rx="2" fill="#8a2e3a"/><rect x="6" y="20" width="56" height="3" fill="#f1e8d6" opacity=".7"/>
+    <rect x="4" y="8" width="52" height="12" rx="2" fill="#2f6a4e"/><rect x="4" y="8" width="52" height="3" fill="#f1e8d6" opacity=".7"/></svg></div>`);
+
+  // floor lamp
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 + 190}px;top:470px"><svg width="110" height="420" viewBox="0 0 110 420"><defs>
+    <radialGradient id="lg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>
+    <circle cx="55" cy="40" r="110" fill="url(#lg)"/>
+    <path d="M24 62 L-20 400 H130 L86 62 z" fill="url(#beam)"/>
+    <path d="M28 10 h54 l16 52 h-86 z" fill="#f6c45c"/><path d="M28 10 h54 l16 52 h-86 z" fill="none" stroke="#e3a640" stroke-width="2"/>
+    <rect x="52" y="62" width="6" height="340" fill="#3b2a2a"/>
+    <path d="M55 400 l-30 14 M55 400 l30 14 M55 400 v16" stroke="#3b2a2a" stroke-width="5" stroke-linecap="round"/></svg></div>`);
+}
+
+function render(){
+  const s = Math.min(1, innerWidth / 1200);
+  G.SW = innerWidth / s;
+  const stage = document.getElementById("stage");
+  stage.style.setProperty("--s", s); stage.style.width = G.SW + "px";
+  document.getElementById("stageWrap").style.height = 1000 * s + "px";
+  buildWall();
+  document.getElementById("glass").innerHTML = `<div class="moon"></div><div class="ground"></div>`;
+  document.getElementById("decor").innerHTML = "";
+  rs = 5; drawScene(); fillShelves();
+}
+render();
+document.fonts && document.fonts.ready.then(render);
+addEventListener("resize", () => { clearTimeout(window._r); window._r = setTimeout(render, 150); });
+
+/* ---------- hover label ---------- */
+const tip = document.getElementById("tip");
+document.getElementById("stage").addEventListener("mouseover", e => {
+  const sp = e.target.closest(".spine"); if (!sp) return;
+  const b = LIB[sp.dataset.n], r = sp.getBoundingClientRect();
+  tip.innerHTML = `<b>${b.t}</b>${b.a} · ${yearOf[sp.dataset.n]}`;
+  tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = r.top - 10 + "px"; tip.classList.add("on");
+});
+document.getElementById("stage").addEventListener("mouseout", e => { if (e.target.closest(".spine")) tip.classList.remove("on"); });
+
+/* ---------- filters (the club's own tags) ---------- */
+const fEl = document.getElementById("filters");
+const counts = {}; Object.values(LIB).forEach(b => b.tags.forEach(t => { if (t !== "Fiction" && t !== "Nonfiction") counts[t] = (counts[t]||0) + 1; }));
+const chips = ["All", "Fiction", "Nonfiction", "👍 Favourites", ...Object.keys(counts).filter(t => counts[t] > 1).sort()];
+chips.forEach(g => {
+  const c = document.createElement("button"); c.className = "chip" + (g==="All"?" on":""); c.textContent = g;
+  c.onclick = () => {
+    fEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    for (const [n, el] of Object.entries(spines)) { const b = LIB[n];
+      const hit = g === "All" || (g === "Fiction" || g === "Nonfiction" ? kind(b) === g : g.includes("Favourites") ? b.fav : b.tags.includes(g));
+      el.classList.toggle("dim", !hit); }
+  };
+  fEl.appendChild(c);
+});
+
+/* ---------- open a book ---------- */
+const ov = document.getElementById("overlay"), bookEl = document.getElementById("book"), page = document.getElementById("page"), front = document.getElementById("front");
+let lastSpine = null, timers = [];
+function openBook(n, spine){
+  tip.classList.remove("on");
+  const b = LIB[n], [w, h, d] = b.dims;
+  const k = Math.min(innerHeight * 0.8 / 9.5, innerWidth * 0.46 / 6.4, 58);
+  bookEl.style.setProperty("--bw", w * k + "px"); bookEl.style.setProperty("--bh", h * k + "px");
+  lastSpine = spine; spine.classList.add("pulled");
+  front.style.backgroundImage = img(n);
+  document.getElementById("plateNo").textContent = `Read in ${yearOf[n]}`;
+  const tags = b.tags.map(t => `<span class="tag${t === "Fiction" || t === "Nonfiction" ? " k" : ""}">${t}</span>`).join("");
+  const extra = [b.current && "📖 Currently reading", b.fav && "👍 A club favourite", b.audio && "🎧 Listened on audio"].filter(Boolean).join(" · ");
+  page.innerHTML = `
+    <span class="eyebrow">Genre</span>
+    <div class="tags">${tags}</div>
+    <h2>${b.t}</h2>
+    <p class="by">by ${b.a}</p>
+    <p class="blurb">${b.blurb}</p>
+    ${b.note ? `<p class="note">“${b.note}”</p>` : ""}
+    <p class="meta">${extra ? extra + "<br>" : ""}${yearOf[n]} shelf · ${b.hc ? "Hardcover" : "Paperback"} · ${w}″ × ${h}″ × ${d}″</p>
+    <a class="gr" href="${gr(b)}" target="_blank" rel="noopener">View on Goodreads ↗</a>`;
+  ov.classList.add("show"); ov.setAttribute("aria-hidden","false");
+  timers.push(setTimeout(() => ov.classList.add("open"), 450));
+}
+function closeBook(){
+  timers.forEach(clearTimeout); timers = [];
+  ov.classList.remove("open");
+  timers.push(setTimeout(() => { ov.classList.remove("show"); ov.setAttribute("aria-hidden","true"); lastSpine && lastSpine.classList.remove("pulled"); }, 650));
+}
+document.getElementById("stage").addEventListener("click", e => { const sp = e.target.closest(".spine"); if (sp) openBook(+sp.dataset.n, sp); });
+document.getElementById("close").onclick = closeBook;
+ov.addEventListener("click", e => { if (e.target === ov) closeBook(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("show")) closeBook(); });
+
+</script>
+</body>
+</html>
