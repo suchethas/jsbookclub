@@ -229,17 +229,6 @@
   .spine.hc .au{background-image:linear-gradient(180deg, var(--acol) 42%, #fff3c0 50%, var(--acol) 58%)}
   .spine.hc:hover .ti,.spine.hc:hover .au{color:transparent; animation:foil 1.6s ease-in-out infinite}
   @keyframes foil{from{background-position:0 100%}to{background-position:0 0}}
-  /* the gap waiting for the next book */
-  .nextslot{flex:none; align-self:flex-end; margin:0 1px 0 2px; padding:0; cursor:pointer; border:1.5px dashed rgba(255,214,140,.75); border-bottom:0; border-radius:3px 3px 0 0;
-    background:linear-gradient(0deg, rgba(255,196,100,.4), rgba(255,196,100,.08)); color:#ffe2a6; writing-mode:vertical-rl; font:600 10.5px Cinzel,serif; letter-spacing:.08em; white-space:nowrap;
-    animation:await 3s ease-in-out infinite}
-  .nextslot:hover,.nextslot:focus-visible{background:rgba(255,196,100,.5); outline:none; color:#fff}
-  @keyframes await{0%,100%{box-shadow:0 0 6px rgba(255,200,110,.25)}50%{box-shadow:0 0 18px 3px rgba(255,200,110,.65)}}
-  .nextcard{position:fixed; z-index:16; width:240px; padding:16px 18px; background:#fbf7ef; border-radius:4px; box-shadow:0 14px 34px rgba(0,0,0,.6); visibility:hidden; opacity:0; transform:translateY(8px) rotate(-1.5deg); transition:.25s;
-    background-image:linear-gradient(transparent 43px, #d9857f 43px 44px, transparent 44px)}
-  .nextcard.on{visibility:visible; opacity:1; transform:rotate(-1.5deg)}
-  .nextcard b{display:block; font:700 15px Cinzel,serif; color:#8e1218; margin-bottom:14px}
-  .nextcard p{margin:0 0 6px; font:15px/1.4 Fraunces,serif; color:#4a3e35}
   .mote{position:absolute; width:2.5px; height:2.5px; border-radius:50%; background:#ffe7b5; pointer-events:none; z-index:2; opacity:0; animation:mote 12s linear infinite}
   .dark .mote{display:none}
   @keyframes mote{0%{opacity:0; transform:none}20%{opacity:.75}75%{opacity:.5}100%{opacity:0; transform:translate(var(--dx), var(--dy))}}
@@ -321,6 +310,18 @@
   .close{position:fixed; top:18px; right:22px; background:#f8f3ea; border:0; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; color:var(--ink)}
 
 
+  /* phones: one-line title and one swipeable row of categories, so the room is the main thing */
+  @media (max-width:699px){
+    header{padding:6px 6px 0}
+    .sign{padding:15px 8px 11px}
+    header h1{font-size:min(7.1vw,44px); white-space:nowrap}
+    header p{font-size:12.5px; line-height:1.35; margin-top:4px; min-height:2.7em; text-wrap:balance}
+    .filters{flex-wrap:nowrap; justify-content:flex-start; margin:0 -6px; padding:7px 34px 8px 14px; gap:6px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain}
+    .filters::-webkit-scrollbar{display:none}
+    .chip{flex:none; padding:9px 10px}
+    header::after{content:""; position:absolute; right:0; bottom:0; width:36px; height:46px; pointer-events:none; background:linear-gradient(90deg,transparent,#5a3238)}   /* hints that the row swipes */
+  }
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 </style>
 </head>
@@ -346,7 +347,6 @@
 </div>
 <div class="vignette"></div>
 <div class="tip" id="tip"></div>
-<div class="nextcard" id="nextcard" role="status"></div>
 
 <div class="overlay" id="overlay" aria-hidden="true">
   <button class="close" id="close" aria-label="Close">✕</button>
@@ -447,9 +447,6 @@ const YEARS = [
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
 ];
-/* The club's next read, shown on the card in the glowing gap. Leave empty until it's decided;
-   one book reads as the pick, several read as contenders. e.g. [{t:"Title", a:"Author"}] */
-const NEXT_UP = [];
 /* Shelves run oldest year → newest; each year's books stay in reading order, so the
    current reads end up last, right next to the bookend. */
 const SHELF_ORDER = [...YEARS].reverse();
@@ -579,7 +576,7 @@ function fillShelves(){
           sp.style.setProperty("--pb", pad(book.sp.pb || (book.fav ? "30px" : "6px")));
           back.appendChild(sp);
         });
-        if (isLastYear) back.insertAdjacentHTML("beforeend", `<button class="nextslot" type="button" style="width:${ENDROOM * PX - 4}px;height:${8 * PX}px" aria-label="What’s next?">Next read</button><span class="bookend" style="height:${5 * PX}px"></span>`);
+        if (isLastYear) back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px"></span>`);
         for (let m = 0; m < 6; m++) back.insertAdjacentHTML("beforeend", `<i class="mote" style="left:${(8 + rand() * 84).toFixed(0)}%;top:${(4 + rand() * 40).toFixed(0)}%;--dx:${(rand() * 60 - 30).toFixed(0)}px;--dy:${(30 + rand() * 70).toFixed(0)}px;animation-duration:${(9 + rand() * 9).toFixed(1)}s;animation-delay:-${(rand() * 18).toFixed(1)}s"></i>`);
         b.lastChild.innerHTML = `<span class="plate">${Y.y}</span>`;
         const cur = Y.books.filter(k => LIB[k].current);
@@ -758,19 +755,6 @@ addEventListener("mousemove", e => {
   if (!eye.raf) eye.raf = requestAnimationFrame(look);
 });
 
-/* ---------- the next read ---------- */
-const card = document.getElementById("nextcard");
-document.addEventListener("click", e => {
-  const slot = e.target.closest(".nextslot");
-  if (!slot || card.classList.contains("on")) { if (!e.target.closest(".nextcard")) card.classList.remove("on"); return; }
-  card.innerHTML = `<b>${NEXT_UP.length > 1 ? "The contenders" : "What’s next?"}</b>` + (NEXT_UP.length ? NEXT_UP.map(b => `<p><i>${b.t}</i><br>${b.a}</p>`).join("") : "<p>This spot is saved for our next read. We haven’t picked it yet!</p>");
-  const r = slot.getBoundingClientRect();
-  card.style.left = Math.max(12, Math.min(innerWidth - 252, r.left + r.width / 2 - 120)) + "px"; card.style.top = Math.min(innerHeight - 170, r.bottom + 14) + "px";
-  card.classList.add("on");
-});
-addEventListener("scroll", () => card.classList.remove("on"), {passive:true});
-addEventListener("keydown", e => { if (e.key === "Escape") card.classList.remove("on"); });
-
 /* ---------- lamp switch ---------- */
 document.getElementById("decor").addEventListener("click", e => {
   const lamp = e.target.closest(".lamp"); if (!lamp) return;
@@ -809,6 +793,7 @@ chips.forEach(g => {
       el.style.transitionDelay = hit && !all ? found * 45 + "ms" : ""; if (hit) found++; }
     setTimeout(() => Object.values(spines).forEach(el => el.style.transitionDelay = ""), 45 * found + 300);
     room.classList.toggle("filtering", !all);
+    fEl.scrollLeft = c.offsetLeft - (fEl.clientWidth - c.offsetWidth) / 2;   // keep the chosen plate in view when the row swipes
     sub.textContent = all ? tagline : `${g} · ${found} ${found === 1 ? "book" : "books"}`;
   };
   fEl.appendChild(c);
