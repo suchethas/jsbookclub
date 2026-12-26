@@ -565,19 +565,19 @@ function drawFloor(){
   floor.innerHTML = `<svg width="${W}" height="${H}">${boards}</svg>`;
 
   // u runs -1..1 across the rug, v runs 0..1 from the hearth towards you; q keeps the borders even on a deep rug
-  const half = G.winW * .62, y0 = deep ? 60 : 26, y1 = deep ? Math.min(H * .78, 880) : 112, q = deep ? .4 : 1;
+  const y0 = deep ? 60 : 26, y1 = deep ? Math.min(H * .78, 480) : 112;
+  const half = deep ? Math.min(380, W * .46 / (1 + (spread - 1) * y1 / H)) : G.winW * .62, q = deep ? Math.min(1, .6 * half / (y1 - y0)) : 1;
   G.rugY = [y0, y1];
   const pt = (u, v) => { const y = y0 + (y1 - y0) * (v * .72 + v * v * .28); return `${(cx + u * half * (1 + (spread - 1) * y / H)).toFixed(1)} ${y.toFixed(1)}`; };
   const quad = (iu, iv, fill) => `<path d="M${pt(-1 + iu, iv * q)} L${pt(1 - iu, iv * q)} L${pt(1 - iu, 1 - iv * q)} L${pt(-1 + iu, 1 - iv * q)}z" fill="${fill}"/>`;
   const gem = (u, v, du, dv, fill) => `<path d="M${pt(u - du, v)} L${pt(u, v - dv)} L${pt(u + du, v)} L${pt(u, v + dv)}z" fill="${fill}"/>`;
   let r = quad(0, 0, "#3a1526") + quad(.012, .03, "#c9a24a") + quad(.022, .055, "#5a1f33") + quad(.1, .2, "#c9a24a") + quad(.108, .22, "#2b2350");
   for (let i = -11; i <= 11; i++) for (const v of [.128 * q, 1 - .128 * q]) r += gem(i * .08, v, .026, .05 * q, i % 2 ? "#d9b566" : "#8a3a4a");
-  const sides = deep ? 9 : 3;
-  for (const u of [-.938, .938]) for (let i = 1; i <= sides; i++) r += gem(u, .1 + .8 * i / (sides + 1), .024, deep ? .03 : .07, "#d9b566");
+  const sides = deep ? 5 : 3;
+  for (const u of [-.938, .938]) for (let i = 1; i <= sides; i++) r += gem(u, .1 + .8 * i / (sides + 1), .024, deep ? .045 : .07, "#d9b566");
   const medal = (v, f) => gem(0, v, .5, .27 * f, "#c9a24a") + gem(0, v, .47, .245 * f, "#6e2a3e") + gem(0, v, .26, .15 * f, "#d9b566") + gem(0, v, .22, .12 * f, "#2b2350");
   const spot = (u, v, f) => gem(u, v, .1, .14 * f, "#d9b566") + gem(u, v, .075, .1 * f, "#6e2a3e");
-  if (deep) { r += medal(.5, 1); for (const u of [-.66, .66]) for (const v of [.2, .8]) r += spot(u, v, .5); }
-  else r += medal(.5, 1) + spot(-.7, .5, 1) + spot(.7, .5, 1);
+  r += medal(.5, 1) + spot(-.7, .5, deep ? .75 : 1) + spot(.7, .5, deep ? .75 : 1);
   let fringe = "";
   for (let i = 0; i <= 90; i++) { const [x, y] = pt(-1 + i / 45, 1).split(" ").map(Number); fringe += `M${x} ${y} l${((i - 45) * .03).toFixed(1)} ${deep ? 14 : 6}`; }
   rug.innerHTML = `<svg width="${W}" height="${H}" style="overflow:visible"><defs><linearGradient id="rugfall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".4" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
@@ -889,7 +889,7 @@ function lightFire(){
 /* ---------- the cat ---------- */
 function drawCat(decor){
   const deep = G.floorH > 260, z = deep ? 2.1 : 1, w = 150 * z, h = 79 * z;
-  const y = FLOOR - 2 + (deep ? G.rugY[0] + (G.rugY[1] - G.rugY[0]) * .62 : 98) - h, x = G.SW / 2 + (deep ? 30 : 95);
+  const y = FLOOR - 2 + (deep ? G.rugY[0] + (G.rugY[1] - G.rugY[0]) * .76 : 98) - h, x = G.SW / 2 + (deep ? 30 : 95);
   const fur = "#d9823b", dark = "#a95622";
   decor.insertAdjacentHTML("beforeend", `<button class="cat" type="button" aria-label="A sleeping cat" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" viewBox="0 0 160 84"><defs>
     <radialGradient id="fur" cx=".45" cy=".2" r=".95"><stop offset="0" stop-color="#f2a85c"/><stop offset=".55" stop-color="${fur}"/><stop offset="1" stop-color="#8f4a22"/></radialGradient></defs>
