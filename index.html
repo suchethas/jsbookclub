@@ -87,6 +87,9 @@
     background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d));
     box-shadow:0 30px 50px -10px rgba(0,0,0,.6)}
   .bay{display:flex; flex-direction:column}
+  .shelfrow{display:flex; column-gap:10px}
+  .back.nook{justify-content:space-evenly; align-items:flex-end; gap:10px; padding-bottom:0}
+  .back.nook svg{display:block; flex:none; filter:drop-shadow(2px 2px 3px rgba(0,0,0,.5))}
   .back{position:relative; display:flex; align-items:flex-end; gap:1px; padding:12px 8px 0;
     background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,#1e1220,#2c1a2a 20%,#2c1a2a 80%,#1e1220);
     box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6)}
@@ -128,6 +131,14 @@
     background:linear-gradient(90deg,#2b2b2b,#6a6a6a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5); position:relative}
   .back > .bookend::after{content:""; position:absolute; bottom:0; left:0; width:34px; height:5px; background:linear-gradient(180deg,#5a5a5a,#2b2b2b); border-radius:0 2px 0 0}
   .spine.dim{opacity:.2; filter:grayscale(.8)}
+  .spine.cur .face{box-shadow:0 0 0 1.5px #ffd27a, 0 0 16px 4px rgba(255,210,122,.55); animation:nowglow 2.6s ease-in-out infinite}
+  @keyframes nowglow{50%{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 26px 8px rgba(255,210,122,.8)}}
+  .nowtag{position:absolute; top:22px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:3px 8px 3px 14px; white-space:nowrap; z-index:3;
+    background:#f3e9d6; color:#8e1218; border-radius:2px 8px 8px 2px; box-shadow:0 3px 6px rgba(0,0,0,.5); font:700 10px Cinzel,serif; letter-spacing:.1em;
+    animation:sway 4s ease-in-out infinite}
+  .nowtag::before{content:""; position:absolute; left:5px; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%; background:#2c1a2a}
+  .nowtag::after{content:""; position:absolute; left:50%; top:-10px; width:1px; height:10px; background:#c9a24a}
+  @keyframes sway{50%{transform:translateX(-50%) rotate(2deg)}}
   .spine.pulled{transform:translateY(-40px) scale(1.04); opacity:0}
   .ribbon{position:absolute; top:-26px; left:58%; width:7px; height:44px; background:linear-gradient(90deg,#8e1218,#c62a30,#8e1218); z-index:0;
     clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
@@ -273,7 +284,7 @@ const LIB = {
    sp:{bg:img(20),base:"#0d1d17",pos:"20%",tint:"rgba(5,20,15,.45)",tf:F.vibes,tw:400,tc:"#dcc679",tscale:1.35,af:F.osw,aw:700,acol:"#efe6c6",als:".12em",order:"ta"}},
  21:{t:"Small Things Like These",a:"Claire Keegan",tags:["Fiction"],dims:[5,7.5,0.35],blurb:"Christmas 1985 in an Irish town, and one man's quiet act of conscience.",
    sp:{bg:"#0d7a3c",tf:F.cor,tw:600,tc:"#fff",tt:"uppercase",tls:".1em",af:F.cor,acol:"#e7f2ea",order:"ta"}},
- 22:{t:"Pet Sematary",a:"Stephen King",tags:["Horror","Fiction"],dims:[6.4,9.5,1.4],hc:1,blurb:"Sometimes dead is better.",
+ 22:{t:"Pet Sematary",a:"Stephen King",tags:["Horror","Fiction"],dims:[6.4,9.5,1.4],hc:1,current:1,blurb:"Sometimes dead is better.",
    sp:{bg:"linear-gradient(#120b09,#2a120c 55%,#6a1a0e 85%,#120b09)",tf:F.pm,tw:400,tc:"#f3ead6",af:F.anton,aw:400,acol:"#d9231a",als:".03em",order:"at"}},
  23:{t:"Why We Sleep",a:"Matthew Walker, PhD",tags:["Health","Nonfiction"],dims:[5.5,8.4,1.0],fav:1,blurb:"The science of sleep and dreams, and what we lose without them.",
    note:"This book makes a convincing case that getting enough sleep isn't wasted time, it is essential to functioning well while we are awake. And, unfortunately, it also made me realize that my mom may have been right all along hahaha",
@@ -296,21 +307,22 @@ const LIB = {
    sp:{bg:"linear-gradient(90deg,#b7240f,#d0361a)",tf:F.mic,tw:400,tc:"#120a08",tt:"uppercase",af:F.mic,aw:400,acol:"#120a08",order:"at"}},
  32:{t:"The Silent Patient",a:"Alex Michaelides",tags:["Thriller"],dims:[5.1,7.8,0.95],blurb:"She shot her husband, then never spoke another word.",
    sp:{bg:"linear-gradient(#e8f2f6,#bcd9e5 45%,#2d7fa0 80%)",tf:F.mont,tw:800,tc:"#d8222a",tt:"uppercase",af:F.mont,aw:600,acol:"#fff",order:"ta"}},
- 33:{t:"Crime and Punishment",a:"Fyodor Dostoevsky",tags:["Classics","Fiction"],dims:[5.2,8,1.25],current:1,blurb:"Raskolnikov commits a murder and cannot outrun his conscience.",
+ 33:{t:"Crime and Punishment",a:"Fyodor Dostoevsky",tags:["Classics","Fiction"],dims:[5.2,8,1.25],blurb:"Raskolnikov commits a murder and cannot outrun his conscience.",
    sp:{bg:"#f8f5ee",band:"#111",bt:"22%",pt:"25%",tf:F.osw,tw:700,tc:"#111",tt:"uppercase",af:F.cour,acol:"#fff",order:"ta",auTop:1}},
 };
 
 
-/* Order on the Canva page (newest year first). */
+/* Order on the Canva page: newest year first, but within a year the books run in reading order
+   (left to right, top to bottom), e.g. The Poppy War → The Dragon Republic → The Burning God. */
 const YEARS = [
   {y:2026, books:[33,21,27,18,32,16,20,7,15,22]},
   {y:2025, books:[6,4,30,9,10,29,3]},
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
 ];
-/* The shelves fill up over time, so they run oldest → newest: Canva order read backwards.
-   The current read ends up last, right next to the bookend. */
-const SHELF_ORDER = [...YEARS].reverse().map(Y => ({y:Y.y, books:[...Y.books].reverse()}));
+/* Shelves run oldest year → newest; each year's books stay in reading order, so the
+   current reads end up last, right next to the bookend. */
+const SHELF_ORDER = [...YEARS].reverse();
 const yearOf = {}; YEARS.forEach(Y => Y.books.forEach(n => yearOf[n] = Y.y));
 const kind = b => b.tags.includes("Nonfiction") ? "Nonfiction" : "Fiction";
 const gr = b => "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t + " " + b.a);
@@ -319,7 +331,7 @@ const gr = b => "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t +
 const spines = {};
 for (const [n, b] of Object.entries(LIB)) {
   const s = b.sp, el = document.createElement("button");
-  el.className = "spine" + (b.hc ? " hc" : ""); el.dataset.n = n;
+  el.className = "spine" + (b.hc ? " hc" : "") + (b.current ? " cur" : ""); el.dataset.n = n;
   el.setAttribute("aria-label", `${b.t} by ${b.a}`);
   const isImg = s.bg.startsWith("url(");
   const vars = {"--bg":isImg ? s.base : s.bg,"--art":isImg ? s.bg : null,"--pos":s.pos,"--tint":s.tint,"--tf":s.tf,"--tw":s.tw,"--ts":s.ts,"--tc":s.tc,"--tt":s.tt,"--tls":s.tls,
@@ -339,37 +351,15 @@ for (const [n, b] of Object.entries(LIB)) {
 }
 
 
-/* ---------- wall of bookcases ---------- */
-const PX = 17.5, DIV = 8, TOP = 30, FLOOR = 880, PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10;
-let bays = [], G = {};
-function makeCase(x, y, w, rows, plinth){
-  const cols = Math.max(1, Math.round((w - 2 * PAD) / 150));
-  const inner = (w - 2 * PAD - (cols - 1) * GAP) / cols - 16;
-  const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${x}px;top:${y}px;width:${w}px`;
-  el.innerHTML = `<div class="case" style="grid-template-columns:repeat(${cols},1fr)"></div>` + (plinth ? `<div class="plinth"></div>` : "");
-  const c = el.firstChild, grid = [];
-  for (let r = 0; r < rows; r++) { grid.push([]);
-    for (let k = 0; k < cols; k++) {
-      const bay = document.createElement("div"); bay.className = "bay";
-      const back = document.createElement("div"); back.className = "back"; back.style.minHeight = G.bayH + "px";
-      const board = document.createElement("div"); board.className = "board";
-      bay.append(back, board); c.appendChild(bay); grid[r].push({back, board, inner});
-    } }
-  document.getElementById("cases").appendChild(el);
-  return grid;
-}
+/* ---------- one continuous wall of bookcases; every year gets its own compartment, cut to fit its books ---------- */
+const TOP = 30, FLOOR = 880, PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10, BACKPAD = 16, ROWS = 3;
+let G = {};
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
   const SW = G.SW, winW = 400, winL = Math.round(SW / 2 - winW / 2);
-  const rows = 4;
-  G.bayH = (FLOOR - TOP - PAD - PLINTH) / rows - BOARD;
   G.winL = winL; G.winW = winW; G.winTop = 96;
-  const left = makeCase(0, TOP, winL, rows, true);
-  const right = makeCase(winL + winW, TOP, SW - winL - winW, rows, true);
-  // fill order: straight across the whole wall, one shelf row at a time
-  bays = [];
-  for (let r = 0; r < rows; r++) bays.push(...left[r], ...right[r]);
-  // window furniture follows the wall
+  G.bayH = (FLOOR - TOP - PAD - PLINTH) / ROWS - BOARD;
+  G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
   const win = document.querySelector(".window");
   win.style.cssText = `left:${winL}px;top:${G.winTop}px;width:${winW}px;height:${636 - G.winTop}px`;
   document.querySelector(".sill").style.cssText = `left:${winL - 10}px;width:${winW + 20}px`;
@@ -377,44 +367,102 @@ function buildWall(){
   document.querySelector(".rug").style.left = (SW / 2 - 250) + "px";
 }
 
+/* little things that live on the shelves between the years */
+const DECOR = [
+  (h) => `<svg width="${h*.5}" height="${h*.62}" viewBox="0 0 50 62"><g fill="#2f6e47"><ellipse cx="18" cy="22" rx="7" ry="17" transform="rotate(-28 18 22)"/><ellipse cx="33" cy="20" rx="7" ry="17" transform="rotate(26 33 20)"/></g>
+    <g fill="#4a9a62"><ellipse cx="25" cy="17" rx="6" ry="17"/><ellipse cx="12" cy="30" rx="5" ry="12" transform="rotate(-55 12 30)"/><ellipse cx="39" cy="30" rx="5" ry="12" transform="rotate(55 39 30)"/></g>
+    <path d="M11 38 h28 l-4 24 h-20 z" fill="#b5654a"/><rect x="9" y="35" width="32" height="6" rx="1" fill="#c97a5c"/></svg>`,
+  (h) => `<svg width="${h*.6}" height="${h*.6}" viewBox="0 0 60 60" style="overflow:visible"><circle cx="30" cy="16" r="26" fill="rgba(255,200,110,.18)"/>
+    <rect x="6" y="30" width="11" height="30" rx="1" fill="#efe2c6"/><rect x="24" y="18" width="12" height="42" rx="1" fill="#f6ead2"/><rect x="43" y="34" width="11" height="26" rx="1" fill="#e8d9ba"/>
+    <g class="light"><ellipse cx="11.5" cy="25" rx="2.6" ry="4.6" fill="#ffd27a"/><ellipse cx="30" cy="13" rx="2.8" ry="5" fill="#ffd27a"/><ellipse cx="48.5" cy="29" rx="2.6" ry="4.6" fill="#ffd27a"/></g></svg>`,
+  (h) => `<svg width="${h*.46}" height="${h*.6}" viewBox="0 0 46 60" style="transform:rotate(-4deg);transform-origin:bottom center"><rect width="46" height="60" rx="1" fill="#c9a24a"/><rect x="4" y="4" width="38" height="52" fill="#1d3446"/>
+    <circle cx="31" cy="16" r="5" fill="#f3ead6"/><path d="M4 56 L16 32 L24 44 L31 36 L42 52 V56 z" fill="#3d6b6e"/><path d="M4 56 L14 42 L22 56 z" fill="#2a4a4e"/></svg>`,
+  (h) => `<svg width="${h*.48}" height="${h*.66}" viewBox="0 0 48 66"><circle cx="24" cy="25" r="19" fill="#2f6a8a"/>
+    <path d="M12 16 q6 -6 12 -1 q2 6 -5 8 q-4 6 -9 1 z M27 28 q7 -4 10 3 q-2 8 -9 7 z M18 34 q4 1 3 6 q-4 1 -5 -3 z" fill="#6aa86a"/>
+    <path d="M6 25 a18 18 0 0 0 36 0" fill="none" stroke="#c9a24a" stroke-width="2.5"/><rect x="22" y="44" width="4" height="12" fill="#a07a2a"/><rect x="13" y="55" width="22" height="5" rx="2" fill="#c9a24a"/></svg>`,
+  (h) => `<svg width="${h*.9}" height="${h*.36}" viewBox="0 0 90 36"><rect x="4" y="25" width="80" height="11" rx="1.5" fill="#3a5a8a"/><rect x="6" y="27" width="76" height="2" fill="#f1e8d6" opacity=".55"/>
+    <rect x="10" y="14" width="70" height="11" rx="1.5" fill="#8a2e3a"/><rect x="12" y="16" width="66" height="2" fill="#f1e8d6" opacity=".55"/>
+    <rect x="6" y="4" width="66" height="10" rx="1.5" fill="#2f6a4e"/><rect x="8" y="6" width="62" height="2" fill="#f1e8d6" opacity=".55"/></svg>`,
+];
+let decorIx = 0;
+function decorBay(width){
+  const h = G.bayH * .62, items = [];
+  let room = width - BACKPAD;
+  for (let tries = 0; tries < 3; tries++) {
+    const f = DECOR[decorIx % DECOR.length], w = parseFloat(f(h).match(/width="([\d.]+)"/)[1]);
+    if (w + 14 > room) break;
+    items.push(f(h)); room -= w + 14; decorIx++;
+    if (room < h * .5 || items.length === 2) break;
+  }
+  return items;
+}
+
 function fillShelves(){
-  const bw = n => LIB[n].dims[2] * PX + (LIB[n].hc ? 2 : 0);
-  const items = [];
-  SHELF_ORDER.forEach((Y, i) => { if (i) items.push({div:Y.y}); Y.books.forEach(n => items.push({n, y:Y.y})); });
-  const wOf = it => (it.div ? DIV : bw(it.n)) + 1;
-  const groups = [[]]; let used = 0;
-  items.forEach(it => {
-    if (used + wOf(it) > bays[groups.length - 1].inner && groups.at(-1).length) { groups.push([]); used = 0; }
-    groups.at(-1).push(it); used += wOf(it);
+  const nYears = SHELF_ORDER.length, frame = BACKPAD, ENDROOM = 1.2;
+  const tallest = Math.max(...Object.values(LIB).map(b => b.dims[1]));
+  const sumIn = Y => Y.books.reduce((t, k) => t + LIB[k].dims[2], 0);
+  const sideInner = Math.min(...G.sides.map(S => S.w)) - 2 * PAD;
+  // books as big as the shelf height allows, as long as the biggest year still fits one side
+  const PX = Math.min((G.bayH - 12 - 26) / tallest,
+    ...SHELF_ORDER.map((Y, i) => (sideInner - frame - 3 * Y.books.length - (i === nYears - 1 ? 10 : 0)) / (sumIn(Y) + (i === nYears - 1 ? ENDROOM : 0))));
+  const bw = k => LIB[k].dims[2] * PX + (LIB[k].hc ? 2 : 0);
+  const yearW = (Y, i) => Math.ceil(Y.books.reduce((t, k) => t + bw(k) + 1, 0) + frame + (i === nYears - 1 ? ENDROOM * PX + 8 : 0));
+
+  // reading order runs across the wall, one shelf row at a time: left case, then right case
+  const slots = []; for (let r = 0; r < ROWS; r++) G.sides.forEach((S, si) => slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}));
+  let at = 0;
+  SHELF_ORDER.forEach((Y, i) => {
+    const w = yearW(Y, i);
+    while (at < slots.length - 1 && slots[at].used + (slots[at].years.length ? GAP : 0) + w > slots[at].inner) at++;
+    const S = slots[at]; S.used += (S.years.length ? GAP : 0) + w; S.years.push({Y, i, w});
   });
-  groups.forEach((Gr, gi) => {
-    const {back, board, inner} = bays[gi], isLast = gi === groups.length - 1;
-    const raw = Gr.filter(it => !it.div).reduce((t, it) => t + bw(it.n), 0);
-    const fixed = Gr.filter(it => it.div).length * (DIV + 1) + Gr.filter(it => !it.div).length;
-    const f = isLast ? 1 : Math.min(1.15, Math.max(1, (inner - 1 - fixed) / raw));
-    let usedW = fixed, lastEl = null;
-    Gr.forEach(it => {
-      if (it.div) { back.insertAdjacentHTML("beforeend", `<span class="ydiv" style="height:${(7.2 * PX).toFixed(1)}px"><span>${it.div}</span></span>`); return; }
-      const b = LIB[it.n], el = spines[it.n];
-      const w = bw(it.n) * f, h = b.dims[1] * PX + (b.hc ? 3 : 0);
-      usedW += w;
-      el.style.setProperty("--w", w + "px"); el.style.setProperty("--h", h + "px");
-      el.style.setProperty("--tfs", Math.min((b.sp.short || b.t).length > 26 ? 12 : 16, w * 0.45) * (b.sp.tscale || 1) + "px");
-      el.style.setProperty("--afs", Math.min(9, w * 0.28) + "px");
-      el.style.setProperty("--pt", "6px"); if (!b.fav) el.style.setProperty("--pb", "6px");
-      el.classList.remove("lean"); el.style.removeProperty("--lm"); el.style.removeProperty("--lean");
-      back.appendChild(el); lastEl = {el, h};
+
+  decorIx = 0;
+  const cases = document.getElementById("cases");
+  G.sides.forEach((side, si) => {
+    const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${side.x}px;top:${TOP}px;width:${side.w}px`;
+    el.innerHTML = `<div class="case" style="display:flex;flex-direction:column"></div><div class="plinth"></div>`;
+    const c = el.firstChild;
+    slots.filter(S => S.si === si).forEach(S => {
+      const row = document.createElement("div"); row.className = "shelfrow"; c.appendChild(row);
+      const bay = (w, flex) => {
+        const b = document.createElement("div"); b.className = "bay"; b.style.cssText = flex ? "flex:1 1 0;min-width:0" : `flex:none;width:${w}px`;
+        b.innerHTML = `<div class="back" style="min-height:${G.bayH}px"></div><div class="board"></div>`; row.appendChild(b); return b;
+      };
+      const leftover = S.inner - S.used - (S.years.length ? GAP : 0);
+      const ownDecor = leftover >= G.bayH * .45;
+      S.years.forEach(({Y, i, w}, j) => {
+        const isLastYear = i === nYears - 1, lastInRow = j === S.years.length - 1;
+        const b = bay(w, lastInRow && !ownDecor), back = b.firstChild;
+        Y.books.forEach(k => {
+          const book = LIB[k], sp = spines[k], bwk = bw(k), h = book.dims[1] * PX + (book.hc ? 3 : 0), cap = PX / 17.5;
+          sp.style.setProperty("--w", bwk + "px"); sp.style.setProperty("--h", h + "px");
+          sp.style.setProperty("--tfs", Math.min(((book.sp.short || book.t).length > 26 ? 12 : 16) * cap, bwk * 0.45) * (book.sp.tscale || 1) + "px");
+          sp.style.setProperty("--afs", Math.min(9 * cap, bwk * 0.28) + "px");
+          sp.style.setProperty("--pt", 6 * cap + "px");
+          sp.style.setProperty("--pb", (book.fav ? (parseFloat(book.sp.pb) || 30) : 6) * cap + "px");
+          back.appendChild(sp);
+        });
+        if (isLastYear) back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px" title="Next book goes here"></span>`);
+        b.lastChild.innerHTML = `<span class="plate">${Y.y}</span>`;
+        const cur = Y.books.filter(k => LIB[k].current);
+        if (cur.length) requestAnimationFrame(() => {
+          const a = spines[cur[0]], z = spines[cur.at(-1)];
+          const mid = (a.offsetLeft + z.offsetLeft + z.offsetWidth) / 2 + PAD;
+          b.lastChild.insertAdjacentHTML("beforeend", `<span class="nowtag" style="left:${mid}px">Reading now</span>`);
+        });
+      });
+      // whatever the years leave over becomes a little styled nook (an empty row gets two)
+      const nooks = S.years.length ? (ownDecor ? 1 : 0) : Math.max(1, Math.round(S.inner / (G.bayH * 1.15)));
+      for (let q = 0; q < nooks; q++) {
+        const w = S.years.length ? leftover : (S.inner - (nooks - 1) * GAP) / nooks;
+        const b = bay(w, true), back = b.firstChild; back.classList.add("nook");
+        back.innerHTML = decorBay(w).join("");
+      }
     });
-    const gap = inner - usedW - 1;
-    if (isLast) back.insertAdjacentHTML("beforeend", `<span class="bookend" title="Next book goes here"></span>`);
-    else if (lastEl && gap > 3) {
-      const g = Math.min(gap, lastEl.h * .16);
-      lastEl.el.classList.add("lean"); lastEl.el.style.setProperty("--lm", g + "px");
-      lastEl.el.style.setProperty("--lean", -(Math.asin(g / lastEl.h) * 180 / Math.PI).toFixed(2) + "deg");
-    }
-    const yrs = [...new Set(Gr.filter(it => !it.div).map(it => it.y))];
-    board.innerHTML = `<span class="plate">${yrs.join(" · ")}</span>`;
+    cases.appendChild(el);
   });
+
   requestAnimationFrame(() => Object.values(spines).forEach(el => el.querySelectorAll(".txt").forEach(t => {
     for (let k = 0; k < 30 && t.scrollHeight > t.clientHeight + 1; k++) {
       const cs = getComputedStyle(el);
@@ -472,15 +520,16 @@ function drawScene(){
     <path d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/><path d="M14 10 h42 l10 30 h-62 z" fill="url(#none)" opacity=".2"/>
     <rect x="32" y="40" width="6" height="30" fill="#c9963a"/><ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></div>`);
 
-  // ladder leaning on the left bookcase
-  let rungs = ""; for (let y = 60; y < 860; y += 58) rungs += `<rect x="10" y="${y}" width="56" height="7" rx="2" fill="#7a4a2c"/>`;
-  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW - 112}px;top:22px;transform:rotate(-3deg);transform-origin:bottom center"><svg width="76" height="880" viewBox="0 0 76 880">
-    <rect x="2" y="0" width="10" height="880" rx="3" fill="#8a5634"/><rect x="64" y="0" width="10" height="880" rx="3" fill="#6e4128"/>${rungs}
+  // step ladder leaning on the right bookcase, below the top shelf so it never hides a book
+  const LT = Math.round(TOP + G.bayH + BOARD + 40), LH = 880 - LT;
+  let rungs = ""; for (let y = 40; y < LH - 20; y += 58) rungs += `<rect x="10" y="${y}" width="56" height="7" rx="2" fill="#7a4a2c"/>`;
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW - 104}px;top:${LT}px;transform:rotate(-3deg);transform-origin:bottom center"><svg width="76" height="${LH}" viewBox="0 0 76 ${LH}">
+    <rect x="2" y="0" width="10" height="${LH}" rx="3" fill="#8a5634"/><rect x="64" y="0" width="10" height="${LH}" rx="3" fill="#6e4128"/>${rungs}
     <path d="M2 4 q -8 -2 -4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/><path d="M74 4 q 8 -2 4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/>
-    <circle cx="7" cy="874" r="6" fill="#2b2b2b"/><circle cx="69" cy="874" r="6" fill="#2b2b2b"/></svg></div>`);
+    <circle cx="7" cy="${LH - 6}" r="6" fill="#2b2b2b"/><circle cx="69" cy="${LH - 6}" r="6" fill="#2b2b2b"/></svg></div>`);
 
   // armchair
-  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 10}px;top:648px"><svg width="200" height="240" viewBox="0 0 200 240"><defs>
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 130}px;top:648px"><svg width="200" height="240" viewBox="0 0 200 240"><defs>
     <linearGradient id="vel" x1="0" x2="1"><stop offset="0" stop-color="#5d9de8"/><stop offset=".6" stop-color="#3a74c4"/><stop offset="1" stop-color="#25509a"/></linearGradient>
     <linearGradient id="vel2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6fb0f2"/><stop offset="1" stop-color="#2f64b2"/></linearGradient></defs>
     <ellipse cx="100" cy="232" rx="92" ry="8" fill="rgba(0,0,0,.45)"/>
@@ -493,13 +542,13 @@ function drawScene(){
     <path d="M22 200 l-6 30 h10 l6 -30 z M170 200 l6 30 h10 l-6 -30 z" fill="#4a2a1c"/></svg></div>`);
 
   // stack of plain books by the chair
-  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 84}px;top:834px"><svg width="70" height="50" viewBox="0 0 70 50">
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 - 188}px;top:834px"><svg width="70" height="50" viewBox="0 0 70 50">
     <rect x="2" y="34" width="62" height="14" rx="2" fill="#3a5a8a"/><rect x="2" y="34" width="62" height="3" fill="#f1e8d6" opacity=".7"/>
     <rect x="6" y="20" width="56" height="14" rx="2" fill="#8a2e3a"/><rect x="6" y="20" width="56" height="3" fill="#f1e8d6" opacity=".7"/>
     <rect x="4" y="8" width="52" height="12" rx="2" fill="#2f6a4e"/><rect x="4" y="8" width="52" height="3" fill="#f1e8d6" opacity=".7"/></svg></div>`);
 
   // floor lamp
-  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 + 190}px;top:470px"><svg width="110" height="420" viewBox="0 0 110 420"><defs>
+  decor.insertAdjacentHTML("beforeend", `<div class="deco" style="left:${G.SW/2 + 85}px;top:470px"><svg width="110" height="420" viewBox="0 0 110 420"><defs>
     <radialGradient id="lg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
     <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>
     <circle cx="55" cy="40" r="110" fill="url(#lg)"/>
@@ -537,13 +586,13 @@ document.getElementById("stage").addEventListener("mouseout", e => { if (e.targe
 /* ---------- filters (the club's own tags) ---------- */
 const fEl = document.getElementById("filters");
 const counts = {}; Object.values(LIB).forEach(b => b.tags.forEach(t => { if (t !== "Fiction" && t !== "Nonfiction") counts[t] = (counts[t]||0) + 1; }));
-const chips = ["All", "Fiction", "Nonfiction", "👍 Favourites", ...Object.keys(counts).filter(t => counts[t] > 1).sort()];
+const chips = ["All", "📖 Reading now", "Fiction", "Nonfiction", "👍 Favourites", ...Object.keys(counts).filter(t => counts[t] > 1).sort()];
 chips.forEach(g => {
   const c = document.createElement("button"); c.className = "chip" + (g==="All"?" on":""); c.textContent = g;
   c.onclick = () => {
     fEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
     for (const [n, el] of Object.entries(spines)) { const b = LIB[n];
-      const hit = g === "All" || (g === "Fiction" || g === "Nonfiction" ? kind(b) === g : g.includes("Favourites") ? b.fav : b.tags.includes(g));
+      const hit = g === "All" || (g === "Fiction" || g === "Nonfiction" ? kind(b) === g : g.includes("Favourites") ? b.fav : g.includes("Reading now") ? b.current : b.tags.includes(g));
       el.classList.toggle("dim", !hit); }
   };
   fEl.appendChild(c);
