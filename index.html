@@ -50,7 +50,7 @@
   /* window: built into the bookcase, same wood, arched */
   .window{position:absolute;
     background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
-  .glass,.mullions{position:absolute; inset:30px 24px 0; border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
+  .glass,.mullions,.drapes{position:absolute; inset:30px 24px 0; border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
   .glass{overflow:hidden; background:linear-gradient(180deg,#0b2240 0%,#12406a 45%,#1d6a8a 80%,#2a8aa0 100%)}
   .glass[data-time=dawn]{background:linear-gradient(180deg,#3b4a86,#a5739f 42%,#f0a88c 72%,#ffe0b0)}
   .glass[data-time=day]{background:linear-gradient(180deg,#4a94d0,#92c9ea 55%,#dff0f6)}
@@ -62,8 +62,8 @@
   .glass[data-season=winter][data-time=day] .ground{height:96px; background:linear-gradient(#fff,#d3e0ea)}
   .glass .caps{position:absolute; left:0; top:0; filter:drop-shadow(0 1px 1px rgba(80,110,140,.45))}
   .glass .stars{position:absolute; inset:0; width:100%; height:70%}
-  .glass .moon{position:absolute; left:10%; top:148px; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 40% 40%,#fffbe8,#e9f1ff 60%,#bcd3ec); box-shadow:0 0 40px 18px rgba(200,230,255,.3)}
-  .glass[data-time=day] .moon{left:12%; top:134px; width:62px; height:62px; background:radial-gradient(circle,#fffdf0,#ffeaa0 65%,#ffd970); box-shadow:0 0 60px 30px rgba(255,240,180,.55)}
+  .glass .moon{position:absolute; left:25%; top:62px; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 40% 40%,#fffbe8,#e9f1ff 60%,#bcd3ec); box-shadow:0 0 40px 18px rgba(200,230,255,.3)}
+  .glass[data-time=day] .moon{left:24%; top:56px; width:62px; height:62px; background:radial-gradient(circle,#fffdf0,#ffeaa0 65%,#ffd970); box-shadow:0 0 60px 30px rgba(255,240,180,.55)}
   .glass[data-time=dawn] .moon{left:70%; top:74%; width:70px; height:70px; background:radial-gradient(circle,#fff6dc,#ffd29a); box-shadow:0 0 80px 40px rgba(255,214,160,.6)}
   .glass[data-time=sunset] .moon{left:40%; top:70%; width:82px; height:82px; background:radial-gradient(circle,#fff0c0,#ffb45a 70%,#ff9340); box-shadow:0 0 90px 45px rgba(255,150,80,.55)}
   .glass[data-season=spring] .ground{background:linear-gradient(#a9cf7c,#7fae5a)}
@@ -85,6 +85,9 @@
     background:
       linear-gradient(90deg, transparent calc(33.33% - 5px), #744640 calc(33.33% - 5px) calc(33.33% + 5px), transparent calc(33.33% + 5px) calc(66.66% - 5px), #744640 calc(66.66% - 5px) calc(66.66% + 5px), transparent calc(66.66% + 5px)),
       linear-gradient(180deg, transparent calc(25% - 5px), #744640 calc(25% - 5px) calc(25% + 5px), transparent calc(25% + 5px) calc(50% - 5px), #744640 calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px) calc(75% - 5px), #744640 calc(75% - 5px) calc(75% + 5px), transparent calc(75% + 5px))}
+  .drapes{overflow:hidden; pointer-events:none; transition:filter .8s}
+  .drapes svg{position:absolute; inset:0; width:100%; height:100%}
+  .dark .drapes{filter:brightness(.5) saturate(.85)}
   .glass::after{content:""; position:absolute; inset:0; background:linear-gradient(120deg, rgba(255,255,255,.08), transparent 30%, transparent 70%, rgba(255,255,255,.05))}
   .sill{position:absolute; left:500px; top:636px; width:400px; height:18px; background:linear-gradient(180deg,#86514a,#5c3540); border-radius:2px; box-shadow:0 8px 12px rgba(0,0,0,.4)}
   .window-garland{position:absolute; pointer-events:none; overflow:visible}
@@ -391,7 +394,7 @@
   </header>
   <div class="stage-wrap" id="stageWrap">
     <div class="stage" id="stage">
-      <div class="window"><div class="glass" id="glass"><div class="moon"></div><div class="ground"></div></div><div class="mullions"></div></div>
+      <div class="window"><div class="glass" id="glass"><div class="moon"></div><div class="ground"></div></div><div class="mullions"></div><div class="drapes" id="drapes"></div></div>
       <div class="sill"></div>
       <div class="floor"></div><div class="rug"></div>
       <div id="cases"></div>
@@ -750,6 +753,12 @@ function drawScene(){
     <path d="M-12 -4 L-29 -15 M-24 -12 l-2 -7 M12 -4 L29 -13 M24 -10 l4 -6" stroke="#5a4336" stroke-width="2" stroke-linecap="round" fill="none"/>
     <path d="M-10 -14 q10 6 20 0 v5 q-10 6 -20 0z M4 -10 l6 17 h-6 l-4 -15z" fill="#b3141c"/><path d="M-11 -31 h22 v3 h-22z M-7 -45 h14 v14 h-14z" fill="#2a2130"/><path d="M-7 -34 h14 v3 h-14z" fill="#c9a24a"/>
     <g fill="#2a2130"><circle cx="-3.5" cy="-25" r="1.3"/><circle cx="3.5" cy="-25" r="1.3"/><circle cy="2" r="1.4"/><circle cy="13" r="1.5"/><circle cy="23" r="1.5"/></g><path d="M0 -22 l10 2.5 l-10 1.5z" fill="#e8812e"/></g>`;
+  /* velvet drapes, tied back */
+  const gW = G.winW - 48, gH = G.sillTop - G.winTop - 30, dw = Math.min(86, gW * .17);
+  const folds = [.16, .36, .56, .76].map(f => `<path d="M${dw * f} 0 C${dw * f} ${gH * .3} ${dw * f * .5} ${gH * .5} ${dw * f * .32} ${gH * .6} C${dw * f * .4} ${gH * .75} ${dw * f * .62} ${gH * .9} ${dw * f * .66} ${gH}" fill="none" stroke="#2c060c" stroke-width="5" opacity=".5"/><path d="M${dw * f + 5} 0 C${dw * f + 5} ${gH * .3} ${dw * f * .5 + 4} ${gH * .5} ${dw * f * .32 + 3} ${gH * .6}" fill="none" stroke="#c0454e" stroke-width="2.500" opacity=".45"/>`).join("");
+  const drape = `<path d="M0 0 H${dw * 1.25} C${dw * 1.1} ${gH * .3} ${dw * .72} ${gH * .5} ${dw * .36} ${gH * .6} C${dw * .5} ${gH * .74} ${dw * .7} ${gH * .88} ${dw * .7} ${gH} H0z" fill="url(#velvet)"/>${folds}<path d="M0 ${gH * .585} q${dw * .2} 10 ${dw * .4} 1 v8 q${-dw * .2} 9 ${-dw * .4} -1z" fill="#d9a441"/><path d="M${dw * .34} ${gH * .61} l-3 24 h8z" fill="#c9963a"/>`;
+  document.getElementById("drapes").innerHTML = `<svg viewBox="0 0 ${gW} ${gH}" preserveAspectRatio="none"><defs><linearGradient id="velvet" x1="0" x2="1"><stop offset="0" stop-color="#4a0d16"/><stop offset=".5" stop-color="#8a1f2b"/><stop offset="1" stop-color="#5a121c"/></linearGradient></defs>${drape}<g transform="translate(${gW} 0) scale(-1 1)">${drape}</g></svg>`;
+
   const bark = {night:"#0a1f33", day:"#5a4336", dawn:"#33203a", sunset:"#2c1830"}[E.time];
   if (E.time === "night") { let st = ""; for (let i = 0; i < 45; i++) st += `<circle cx="${(rand() * 100).toFixed(1)}%" cy="${(rand() * 100).toFixed(1)}%" r="${(.4 + rand() * .9).toFixed(1)}" fill="#e8f2ff" opacity="${(.3 + rand() * .6).toFixed(2)}"/>`;
     glass.insertAdjacentHTML("afterbegin", `<svg class="stars">${st}</svg>`); }
