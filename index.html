@@ -44,7 +44,7 @@
   .stage{position:absolute; left:0; top:0; width:1400px; height:970px; transform-origin:top left; transform:scale(var(--s,1))}
   .floor{position:absolute; left:0; right:0; bottom:0; height:122px; overflow:hidden; background:linear-gradient(180deg,#4a2b36,#2e1a26 60%,#170d18)}
   .floor svg,.rug svg{display:block; position:absolute; left:0; top:0}
-  .floor::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.6), transparent 30%, transparent 62%, #170d18)}
+  .floor::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.6), transparent 40px, transparent 62%, #170d18)}
   .rug{position:absolute; left:0; right:0; bottom:0; height:122px}
 
   /* window: built into the bookcase, same wood, arched */
@@ -94,6 +94,48 @@
   /* lamp, ladder */
   .deco{position:absolute; pointer-events:none}
   .deco svg{display:block; overflow:visible}
+  /* hearth */
+  .hearth{position:absolute; z-index:3; pointer-events:none; background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
+  .hearth svg,.hearth canvas{position:absolute; left:0; top:0; overflow:visible}
+  .hearth .stone{transition:filter .8s}
+  .hearth .ember{animation:ember 3s ease-in-out infinite}
+  .hearth .ember:nth-of-type(2n){animation-duration:2.1s; animation-delay:-1s}
+  @keyframes ember{50%{opacity:.35}}
+  .firelight{position:absolute; inset:0; pointer-events:none; z-index:4; will-change:opacity; opacity:.6}
+  .firelight i{position:absolute; inset:0; transition:opacity 1s; opacity:.55;
+    background:radial-gradient(ellipse 560px 330px at 50% 780px, rgba(255,140,50,.34), rgba(255,110,40,.12) 50%, transparent 75%),
+      radial-gradient(ellipse 480px var(--spill,95px) at 50% 868px, rgba(255,160,70,.42), transparent 78%)}
+  .dark .firelight i{opacity:1}
+  /* cat */
+  .cat,.gram{position:absolute; padding:0; border:0; background:none; cursor:pointer; z-index:5}
+  .cat svg,.gram svg{display:block; overflow:visible}
+  .cat:focus-visible,.gram:focus-visible{outline:2px solid #ffd27a; outline-offset:4px; border-radius:8px}
+  .cat::before,.gram::before{content:""; position:absolute; inset:-18px}
+  .cat *{transform-box:fill-box}
+  .cat .breath{transform-origin:50% 100%; animation:breath 4.2s ease-in-out infinite}
+  @keyframes breath{50%{transform:scale(1.012,1.045)}}
+  .cat .tailtip{transform-origin:100% 50%; animation:flick 9s ease-in-out infinite}
+  @keyframes flick{0%,70%,100%{transform:none}75%{transform:rotate(16deg)}80%{transform:rotate(-7deg)}86%{transform:rotate(12deg)}92%{transform:none}}
+  .cat .ear{transform-origin:50% 100%; animation:ear 11s ease-in-out infinite}
+  @keyframes ear{0%,40%,46%,100%{transform:none}42%,44%{transform:rotate(-14deg)}}
+  .cat .zz{opacity:0; animation:zz 5s ease-out infinite} .cat .zz:nth-of-type(2){animation-delay:-2.5s}
+  @keyframes zz{0%{opacity:0; transform:none}25%{opacity:.8}100%{opacity:0; transform:translate(-12px,-30px)}}
+  .cat .eye{opacity:0; transition:opacity .2s} .cat .lid{transition:opacity .2s}
+  .cat.peek .eye{opacity:1} .cat.peek .lid{opacity:0} .cat.peek .zz{display:none} .cat.peek .head{transform:translateY(-3px) rotate(3deg)}
+  .cat .head{transform-origin:70% 90%; transition:transform .4s}
+  /* gramophone */
+  .gram .disc{transform-box:fill-box; transform-origin:center}
+  .gram.on .disc{animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .gram.on .horn{transform-box:fill-box; transform-origin:30% 100%; animation:horn 1.2s ease-in-out infinite}
+  @keyframes horn{50%{transform:scale(1.03)}}
+  .gram .note{fill:#ffe2a6; font:700 19px Fraunces,serif; opacity:0; animation:note 4.5s ease-out infinite}
+  .gram .note:nth-of-type(2){animation-delay:-1.5s} .gram .note:nth-of-type(3){animation-delay:-3s}
+  .gram:not(.on) .note:nth-of-type(n+2){display:none}
+  @keyframes note{0%{opacity:0; transform:none}20%{opacity:.95}100%{opacity:0; transform:translate(-22px,-46px) rotate(-14deg)}}
+  .gram .lamptag{left:auto; right:0; transform-origin:100% 100%; opacity:0}
+  .gram .lamptag::after{left:auto; right:22px}
+  .gram:hover .lamptag,.gram:focus-visible .lamptag{opacity:1}
   .rail{z-index:1}
   .ladder{z-index:3}
 
@@ -146,6 +188,10 @@
   .dark .moonlight{opacity:1}
   body{transition:background-color .8s}
   body:has(.dark),.room.dark{background:#0a060a}
+  .dark .hearth{box-shadow:inset 0 0 0 1500px rgba(10,10,34,.5)}
+  .dark .hearth .stone{filter:brightness(.62) saturate(.9)}
+  .dark .gram svg{filter:brightness(.6)} .dark .cat svg{filter:brightness(.72) saturate(.95)}
+  .cat svg,.gram svg{transition:filter .8s}
   .dark .lamp .halo{opacity:0}
   .dark .lamp .shade{fill:#5b4a4c}
 
@@ -310,6 +356,15 @@
   .close{position:fixed; top:18px; right:22px; background:#f8f3ea; border:0; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; color:var(--ink)}
 
 
+  /* laptops: a slimmer title so the room gets the height */
+  @media (min-width:700px) and (max-height:1050px){
+    header{padding-top:7px}
+    .sign{padding:13px 20px 10px}
+    header h1{font-size:clamp(26px,3vw,38px)}
+    header p{font-size:14px; margin-top:2px}
+    .filters{padding-top:7px; padding-bottom:8px; gap:6px}
+    .chip{padding:4px 8px}
+  }
   /* phones: one-line title and one swipeable row of categories, so the room is the main thing */
   @media (max-width:699px){
     header{padding:6px 6px 0}
@@ -341,7 +396,7 @@
       <div class="floor"></div><div class="rug"></div>
       <div id="cases"></div>
       <div id="decor"></div>
-      <div class="moonlight"></div>
+      <div class="moonlight"></div><div class="firelight"><i></i></div>
     </div>
   </div>
 </div>
@@ -483,11 +538,11 @@ const TOP = 0, FLOOR = 850, ARCH = 170, PLINTH = 26, BOARD = 16, PAD = 10, GAP =
 let G = {};
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
-  const SW = G.SW, winW = Math.round(Math.max(400, Math.min(560, 400 + (SW - 1500) * .4))), winL = Math.round(SW / 2 - winW / 2);
+  const SW = G.SW, winW = Math.round(Math.max(400, Math.min(620, 400 + (SW - 1500) * .4))), winL = Math.round(SW / 2 - winW / 2);
   G.winL = winL; G.winW = winW; G.winTop = TOP;
   G.bayH = (FLOOR - TOP - PAD - PLINTH) / ROWS - BOARD;
   G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
-  // the case under the window lines up with the bottom row of the side cases; the sill sits on top of it
+  // the fireplace fills the bottom row under the window; the sill is its mantel
   G.lowTop = TOP + (ROWS - 1) * (G.bayH + BOARD);
   G.sillTop = G.lowTop - 18;
   const win = document.querySelector(".window");
@@ -496,30 +551,36 @@ function buildWall(){
   drawFloor();
 }
 
-/* floorboards and rug share one vanishing point, straight below the window */
+/* floorboards and rug share one vanishing point, straight below the window; the floor runs on to fill tall screens */
 function drawFloor(){
-  const W = G.SW, H = 122, cx = W / 2, spread = 1.55;
+  const W = G.SW, H = G.floorH, cx = W / 2, deep = H > 260, spread = deep ? 2 : 1 + .55 * H / 122;
   let boards = "";
   for (let k = -Math.ceil(W / 140); k <= W / 140; k++) {
     const a = cx + k * 70, b = cx + k * 70 * spread;
     if (k % 2) boards += `<path d="M${a} 0 L${b} ${H} L${cx + (k + 1) * 70 * spread} ${H} L${cx + (k + 1) * 70} 0z" fill="#fff" opacity=".035"/>`;
     boards += `<path d="M${a} 0 L${b} ${H}" stroke="#140a14" stroke-width="1.6" opacity=".7"/>`;
   }
-  document.querySelector(".floor").innerHTML = `<svg width="${W}" height="${H}">${boards}</svg>`;
+  const floor = document.querySelector(".floor"), rug = document.querySelector(".rug");
+  floor.style.height = rug.style.height = H + "px";
+  floor.innerHTML = `<svg width="${W}" height="${H}">${boards}</svg>`;
 
-  // u runs -1..1 across the rug, v runs 0..1 from the bookcase towards you
-  const half = G.winW * .62, y0 = 26, y1 = 112;
+  // u runs -1..1 across the rug, v runs 0..1 from the hearth towards you; q keeps the borders even on a deep rug
+  const half = G.winW * .62, y0 = deep ? 60 : 26, y1 = deep ? Math.min(H * .78, 880) : 112, q = deep ? .4 : 1;
+  G.rugY = [y0, y1];
   const pt = (u, v) => { const y = y0 + (y1 - y0) * (v * .72 + v * v * .28); return `${(cx + u * half * (1 + (spread - 1) * y / H)).toFixed(1)} ${y.toFixed(1)}`; };
-  const quad = (iu, iv, fill, extra = "") => `<path d="M${pt(-1 + iu, iv)} L${pt(1 - iu, iv)} L${pt(1 - iu, 1 - iv)} L${pt(-1 + iu, 1 - iv)}z" fill="${fill}" ${extra}/>`;
+  const quad = (iu, iv, fill) => `<path d="M${pt(-1 + iu, iv * q)} L${pt(1 - iu, iv * q)} L${pt(1 - iu, 1 - iv * q)} L${pt(-1 + iu, 1 - iv * q)}z" fill="${fill}"/>`;
   const gem = (u, v, du, dv, fill) => `<path d="M${pt(u - du, v)} L${pt(u, v - dv)} L${pt(u + du, v)} L${pt(u, v + dv)}z" fill="${fill}"/>`;
   let r = quad(0, 0, "#3a1526") + quad(.012, .03, "#c9a24a") + quad(.022, .055, "#5a1f33") + quad(.1, .2, "#c9a24a") + quad(.108, .22, "#2b2350");
-  for (let i = -11; i <= 11; i++) for (const v of [.128, .872]) r += gem(i * .08, v, .026, .05, i % 2 ? "#d9b566" : "#8a3a4a");
-  for (const u of [-.938, .938]) for (const v of [.3, .5, .7]) r += gem(u, v, .024, .07, "#d9b566");
-  r += gem(0, .5, .5, .27, "#c9a24a") + gem(0, .5, .47, .245, "#6e2a3e") + gem(0, .5, .26, .15, "#d9b566") + gem(0, .5, .22, .12, "#2b2350");
-  for (const u of [-.7, .7]) r += gem(u, .5, .1, .14, "#d9b566") + gem(u, .5, .075, .1, "#6e2a3e");
+  for (let i = -11; i <= 11; i++) for (const v of [.128 * q, 1 - .128 * q]) r += gem(i * .08, v, .026, .05 * q, i % 2 ? "#d9b566" : "#8a3a4a");
+  const sides = deep ? 9 : 3;
+  for (const u of [-.938, .938]) for (let i = 1; i <= sides; i++) r += gem(u, .1 + .8 * i / (sides + 1), .024, deep ? .03 : .07, "#d9b566");
+  const medal = (v, f) => gem(0, v, .5, .27 * f, "#c9a24a") + gem(0, v, .47, .245 * f, "#6e2a3e") + gem(0, v, .26, .15 * f, "#d9b566") + gem(0, v, .22, .12 * f, "#2b2350");
+  const spot = (u, v, f) => gem(u, v, .1, .14 * f, "#d9b566") + gem(u, v, .075, .1 * f, "#6e2a3e");
+  if (deep) { r += medal(.5, 1); for (const u of [-.66, .66]) for (const v of [.2, .8]) r += spot(u, v, .5); }
+  else r += medal(.5, 1) + spot(-.7, .5, 1) + spot(.7, .5, 1);
   let fringe = "";
-  for (let i = 0; i <= 90; i++) { const [x, y] = pt(-1 + i / 45, 1).split(" ").map(Number); fringe += `M${x} ${y} l${((i - 45) * .03).toFixed(1)} 6`; }
-  document.querySelector(".rug").innerHTML = `<svg width="${W}" height="${H}" style="overflow:visible"><defs><linearGradient id="rugfall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".4" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+  for (let i = 0; i <= 90; i++) { const [x, y] = pt(-1 + i / 45, 1).split(" ").map(Number); fringe += `M${x} ${y} l${((i - 45) * .03).toFixed(1)} ${deep ? 14 : 6}`; }
+  rug.innerHTML = `<svg width="${W}" height="${H}" style="overflow:visible"><defs><linearGradient id="rugfall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".4" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
     <path d="${fringe}" stroke="#d8c39a" stroke-width="1.5" opacity=".7"/><g style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))">${r}</g>${quad(0, 0, "url(#rugfall)")}</svg>`;
 }
 
@@ -535,24 +596,26 @@ function fillShelves(){
   const yearW = (Y, i) => Math.ceil(Y.books.reduce((t, k) => t + bw(k) + 1, 0) + frame + (i === nYears - 1 ? ENDROOM * PX + 8 : 0));
 
   // reading order runs across the wall, one shelf row at a time: left case, then right case
-  // (the bottom row also runs through the case under the window)
-  const slots = []; const cols = [G.sides[0], {x:G.winL, w:G.winW, low:true}, G.sides[1]];
-  for (let r = 0; r < ROWS; r++) cols.forEach((S, si) => { if (!S.low || r === ROWS - 1) slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}); });
-  let at = 0;
-  SHELF_ORDER.forEach((Y, i) => {
-    const w = yearW(Y, i);
-    while (at < slots.length - 1 && slots[at].used + (slots[at].years.length ? GAP : 0) + w > slots[at].inner) at++;
-    const S = slots[at]; S.used += (S.years.length ? GAP : 0) + w; S.years.push({Y, i, w});
-  });
+  const slots = []; const cols = G.sides;
+  for (let r = 0; r < ROWS; r++) cols.forEach((S, si) => slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}));
+  // fill in reading order, then even it out: the tightest limit that needs no extra shelves
+  const pack = cap => { const out = slots.map(() => []); let at = 0, used = 0;
+    SHELF_ORDER.forEach((Y, i) => { const w = yearW(Y, i);
+      while (at < slots.length - 1 && used + (out[at].length ? GAP : 0) + w > Math.min(cap, slots[at].inner)) { at++; used = 0; }
+      used += (out[at].length ? GAP : 0) + w; out[at].push({Y, i, w}); });
+    return {out, last:at}; };
+  const widest = Math.max(...slots.map(S => S.inner)); let plan = pack(widest);
+  for (let cap = Math.max(...SHELF_ORDER.map(yearW)); cap < widest; cap += 10) { const p = pack(cap); if (p.last <= plan.last) { plan = p; break; } }
+  slots.forEach((S, n) => { S.years = plan.out[n]; S.used = S.years.reduce((t, y) => t + y.w, 0) + GAP * Math.max(0, S.years.length - 1); });
 
   // the ladder may roll anywhere on the right-hand case that wouldn't hide a book
-  const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 2 && S.r > 0 && S.years.length).map(S => S.used + PAD + 6));
+  const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 1 && S.r > 0 && S.years.length).map(S => S.used + PAD + 6));
   G.ladMax = G.SW - 92; G.ladMin = Math.min(G.ladMax, right.x + Math.max(8, busy));
   rollLadder(G.ladMin + (G.ladMax - G.ladMin) * .3, true);
 
   const cases = document.getElementById("cases");
   cols.forEach((side, si) => {
-    const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${side.x}px;top:${side.low ? G.lowTop : TOP}px;width:${side.w}px`;
+    const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${side.x}px;top:${TOP}px;width:${side.w}px`;
     el.innerHTML = `<div class="case" style="display:flex;flex-direction:column"></div><div class="plinth"></div>`;
     const c = el.firstChild;
     slots.filter(S => S.si === si).forEach(S => {
@@ -587,7 +650,7 @@ function fillShelves(){
         });
       });
       // whatever the years leave over stays an empty compartment (an empty row is split into a few)
-      const empties = S.years.length ? (ownBay ? 1 : 0) : side.low ? 2 : Math.max(1, Math.round(S.inner / (G.bayH * 1.15)));
+      const empties = S.years.length ? (ownBay ? 1 : 0) : Math.max(1, Math.round(S.inner / (G.bayH * 1.15)));
       for (let q = 0; q < empties; q++) bay(0, true);
     });
     cases.appendChild(el);
@@ -618,6 +681,51 @@ function now(){
 }
 let E = now();
 const lampText = () => room.classList.contains("dark") ? "Pull for light" : "Pull for " + {night:"moonlight", day:"daylight", dawn:"dawn light", sunset:"sunset"}[E.time].replace("daylight", E.season === "winter" ? "snowlight" : "daylight");
+const sound = {
+  on:false, ctx:null, bed:null, timers:[],
+  label(){ return this.on ? "Quiet please" : "Play the room"; },
+  noise(){   // four seconds of noise, reused by everything
+    if (this._n) return this._n;
+    const c = this.ctx, b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return this._n = b;
+  },
+  loop(type, freq, q, vol){
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noise(); src.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol; src.connect(f).connect(g).connect(this.bed); src.start(0, Math.random() * 3); return {f, g};
+  },
+  burst(freq, len, vol, q = 1, out = this.bed, when = 0){
+    const c = this.ctx, t = c.currentTime + when, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noise(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.02, len / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(f).connect(g).connect(out); src.start(t, Math.random() * 3, len + .05);
+  },
+  tone(freq, len, vol, type = "sine", to = freq, when = 0){
+    const c = this.ctx, t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(this.bed); o.start(t); o.stop(t + len + .05);
+  },
+  every(lo, hi, fn){ const i = this.timers.push(0) - 1, go = () => { this.timers[i] = setTimeout(() => { if (this.ctx.state === "running") fn(); go(); }, lo + Math.random() * (hi - lo)); }; go(); },
+  start(){
+    const c = this.ctx; this.bed = c.createGain(); this.bed.gain.setValueAtTime(0.0001, c.currentTime); this.bed.gain.exponentialRampToValueAtTime(.8, c.currentTime + 1.5); this.bed.connect(c.destination);
+    this.loop("lowpass", 160, .5, .16);                                                                     // the fire: a low rumble and crackles
+    this.every(40, 420, () => this.burst(1200 + Math.random() * 3800, .015 + Math.random() * .04, .05 + Math.random() * .16, 1.5));
+    this.every(2500, 7000, () => { this.burst(700, .09, .22); this.burst(2600, .04, .2, 1, this.bed, .03); });
+    const {season, time} = E;                                                                               // and whatever the window shows
+    if (season === "winter" || season === "autumn") { const w = this.loop("bandpass", 420, 1.4, .07); this.every(1800, 4200, () => { const t = c.currentTime; w.f.frequency.linearRampToValueAtTime(260 + Math.random() * 420, t + 2); w.g.gain.linearRampToValueAtTime(.03 + Math.random() * .09, t + 2); }); }
+    if (season === "spring") { this.loop("highpass", 2600, .4, .018); this.loop("bandpass", 900, .5, .025); this.every(60, 260, () => this.burst(2500 + Math.random() * 3000, .02, .03, 6)); }
+    if (time === "night" && season === "summer") this.every(700, 1500, () => { for (let i = 0; i < 4; i++) this.tone(4300, .035, .012, "sine", 4300, i * .055); });
+    if (time !== "night" && (season === "spring" || season === "summer")) this.every(2200, 6500, () => { const f = 2200 + Math.random() * 1400; for (let i = 0; i < 2 + Math.random() * 3; i++) this.tone(f, .09, .02, "sine", f * (1.15 + Math.random() * .3), i * .13); });
+    const scale = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3]; let at = 3;                           // the record: a slow, wandering music box
+    this.every(900, 2300, () => { at = Math.max(0, Math.min(7, at + Math.round(Math.random() * 4 - 2))); this.tone(scale[at], 2.2, .045, "triangle"); if (Math.random() < .35) this.tone(scale[Math.max(0, at - 3)] / 2, 2.8, .04, "triangle", undefined, .12); });
+  },
+  stop(){ this.timers.forEach(clearTimeout); this.timers = []; const b = this.bed, c = this.ctx; if (!b) return; b.gain.cancelScheduledValues(c.currentTime); b.gain.setTargetAtTime(0, c.currentTime, .15); setTimeout(() => b.disconnect(), 900); this.bed = null; },
+  toggle(){
+    this.on = !this.on;
+    if (this.on) { this.ctx ||= new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); this.start(); } else this.stop();
+    const g = document.querySelector(".gram"); g.classList.toggle("on", this.on); g.setAttribute("aria-pressed", this.on); g.querySelector(".lamptag").textContent = this.label();
+  },
+  weather(){ if (this.on) { this.stop(); this.start(); } },
+  page(){ if (this.on) { this.burst(3200, .28, .1, .6); this.burst(1700, .4, .08, .7, this.bed, .12); } },
+  purr(){ if (this.on) for (let i = 0; i < 34; i++) this.burst(i % 2 ? 120 : 95, .05, .5, 2, this.bed, i * .045); },
+};
+document.addEventListener("visibilitychange", () => { if (sound.ctx) document.hidden ? sound.ctx.suspend() : sound.on && sound.ctx.resume(); });
 let rs = 5; const rand = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 function drawScene(){
   // the view: sky, tree and whatever is in the air this season
@@ -695,6 +803,8 @@ function drawScene(){
     <path class="shade" d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/>
     <ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></button>`);
 
+  drawHearth(decor); drawCat(decor); drawGram(decor);
+
   // library ladder on a brass rail, hung under the top shelf
   const R = G.sides[1], RY = TOP + PAD + G.bayH + BOARD + 5, LH = FLOOR + 10 - RY;
   const brackets = [.04, .35, .65, .96].map(f => `<rect x="${(f * (R.w - 20) - 4).toFixed(0)}" y="-5" width="8" height="13" rx="2" fill="url(#brass)"/>`).join("");
@@ -711,6 +821,110 @@ function drawScene(){
     <path d="M12 14 v-10 q0 -8 6 -8 q5 0 5 6 M72 14 v-10 q0 -8 -6 -8 q-5 0 -5 6" stroke="url(#brass)" stroke-width="4" fill="none" stroke-linecap="round"/>${wheel(6)}${wheel(78)}</svg></div>`);
 }
 
+/* ---------- the hearth ---------- */
+function drawHearth(decor){
+  const W = G.winW, H = FLOOR - G.lowTop, ow = Math.round(W * .58), ox = (W - ow) / 2, oy = 66, ay = oy + 52, m = 30;   // ow wide opening, arch springing at ay
+  const arch = g => `M${ox - g} ${H} V${ay} Q${ox - g} ${oy - g} ${W / 2} ${oy - g} Q${ox + ow + g} ${oy - g} ${ox + ow + g} ${ay} V${H}z`;
+  let stones = ""; for (let i = 0; i <= 12; i++) { const t = i / 12, a = Math.PI * (1 - t), rx = ow / 2 + 11, x = W / 2 + Math.cos(a) * rx, y = ay - Math.sin(a) * (ay - oy + 11);
+    if (i && i < 12) stones += `<path d="M${W / 2 + Math.cos(a) * (ow / 2)} ${ay - Math.sin(a) * (ay - oy)} L${W / 2 + Math.cos(a) * (ow / 2 + 24)} ${ay - Math.sin(a) * (ay - oy + 24)}" stroke="#2a161c" stroke-width="1.6"/>`; }
+  const post = x => `<rect x="${x}" y="20" width="26" height="${H - 20}" fill="url(#post)"/><rect x="${x + 6}" y="44" width="14" height="${H - 96}" rx="2" fill="#000" opacity=".2"/><rect x="${x - 4}" y="0" width="34" height="22" rx="2" fill="url(#cap)"/><rect x="${x - 4}" y="${H - 34}" width="34" height="34" fill="url(#cap)"/>`;
+  const log = (x, y, w, r, h = 19) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect width="${w}" height="${h}" rx="9" fill="url(#log)"/><path d="M12 6 h${w - 34} M20 12 h${w - 50}" stroke="#1a0c08" stroke-width="1.5" opacity=".7"/><path class="ember" d="M16 ${h - 3} h${w - 34}" stroke="#ff8a2a" stroke-width="3" stroke-linecap="round" opacity=".9"/><ellipse cx="${w - 5}" cy="${h / 2}" rx="5" ry="${h / 2 - 1}" fill="#b98552"/><ellipse cx="${w - 5}" cy="${h / 2}" rx="2.6" ry="${h / 4}" fill="none" stroke="#7d5230"/></g>`;
+  const cy = H - 34;
+  decor.insertAdjacentHTML("beforeend", `<div class="hearth" style="left:${G.winL}px;top:${G.lowTop}px;width:${W}px;height:${H}px">
+    <svg class="stone" width="${W}" height="${H}"><defs>
+      <pattern id="brick" width="44" height="26" patternUnits="userSpaceOnUse"><rect width="44" height="26" fill="#2d171d"/><rect x="1" y="1" width="42" height="11" rx="1" fill="#7a4340"/><rect x="1" y="1" width="42" height="3" rx="1" fill="#96584e" opacity=".6"/><rect x="-21" y="14" width="42" height="11" rx="1" fill="#6b3939"/><rect x="23" y="14" width="42" height="11" rx="1" fill="#824a43"/></pattern>
+      <pattern id="soot" width="44" height="26" patternUnits="userSpaceOnUse"><rect width="44" height="26" fill="#0d0607"/><rect x="1" y="1" width="42" height="11" fill="#22100f"/><rect x="-21" y="14" width="42" height="11" fill="#1c0d0d"/><rect x="23" y="14" width="42" height="11" fill="#261312"/></pattern>
+      <linearGradient id="post" x1="0" x2="1"><stop offset="0" stop-color="#5a3238"/><stop offset=".4" stop-color="#a06358"/><stop offset="1" stop-color="#4a2a32"/></linearGradient>
+      <linearGradient id="cap" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b0705f"/><stop offset=".5" stop-color="#7a4844"/><stop offset="1" stop-color="#4a2a32"/></linearGradient>
+      <linearGradient id="slab" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a08a86"/><stop offset=".35" stop-color="#776264"/><stop offset="1" stop-color="#3e2f38"/></linearGradient>
+      <radialGradient id="mouth" cx=".5" cy=".95" r=".85"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".75"/><stop offset=".5" stop-color="#c2410f" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+      <linearGradient id="log" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a4a2c"/><stop offset=".5" stop-color="#4a2918"/><stop offset="1" stop-color="#24120b"/></linearGradient></defs>
+      <rect x="${m}" y="16" width="${W - 2 * m}" height="${H - 16}" fill="url(#brick)"/><rect x="${m}" y="16" width="${W - 2 * m}" height="26" fill="#000" opacity=".35"/>
+      ${post(12)}${post(W - 38)}<path d="${arch(24)}" fill="#8d5a50"/><path d="${arch(24)}" fill="none" stroke="#2a161c" stroke-width="2"/>${stones}
+      <path d="M${W / 2 - 13} ${oy - 32} h26 l-5 38 h-16z" fill="url(#cap)" stroke="#2a161c" stroke-width="1.5"/></svg>
+    <svg width="${W}" height="${H}"><path d="${arch(0)}" fill="url(#soot)"/><path d="${arch(0)}" fill="url(#mouth)"/><path d="${arch(0)}" fill="none" stroke="#000" stroke-width="5" opacity=".5"/>
+      ${log(W / 2 - 78, cy - 12, 150, -3)}${log(W / 2 - 62, cy - 27, 118, 5)}</svg>
+    <canvas id="fire" style="left:${ox}px;top:${oy}px;width:${ow}px;height:${H - oy - 18}px"></canvas>
+    <svg width="${W}" height="${H + 18}">${log(W / 2 - 68, cy + 2, 132, 1, 17)}
+      <g stroke="#17100f" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${W / 2 - 96} ${H - 14} h192 M${W / 2 - 88} ${H - 14} v-32 M${W / 2 + 88} ${H - 14} v-32 M${W / 2 - 80} ${H - 14} v10 M${W / 2 + 80} ${H - 14} v10"/></g><circle cx="${W / 2 - 88}" cy="${H - 50}" r="5" fill="#c9963a"/><circle cx="${W / 2 + 88}" cy="${H - 50}" r="5" fill="#c9963a"/>
+      <g class="stone"><path d="M22 ${H - 5} h${W - 44} l12 14 h-${W - 20}z" fill="#a08a86"/><rect x="10" y="${H + 9}" width="${W - 20}" height="8" fill="url(#slab)"/></g></svg></div>`);
+}
+/* flames: soft sprites drifting up and cooling from yellow to red */
+const flames = [], sparks = []; let fuel = 0;
+const puff = rgb => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, `rgba(${rgb},.34)`); g.addColorStop(.45, `rgba(${rgb},.14)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; };
+const HEAT = [puff("255,190,84"), puff("255,142,40"), puff("250,88,22"), puff("170,34,12")];
+function fireStep(cv, k){
+  const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1), x = cv.getContext("2d");
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const t = performance.now() / 1000, sway = Math.sin(t * 1.7) * .5 + Math.sin(t * 3.1) * .3;
+  for (fuel += k * 210; fuel > 1; fuel--) {   // steady however fast the device draws: five tongues along the logs, each rising and falling in its own time
+    const n = Math.floor(Math.random() * 5), u = (n - 2) / 2, tall = (1 - Math.abs(u) * .5) * (.72 + .28 * Math.sin(t * (1.3 + n * .37) + n * 2.1)), jit = Math.random() + Math.random() - 1;
+    flames.push({x:w / 2 + u * 58 + jit * 14, home:w / 2 + u * 44, y:h - 24 + Math.random() * 6, r:12 + tall * 9 + Math.random() * 5, a:0, life:(.35 + tall * .75) * (.75 + Math.random() * .5), s:n * 1.9 + Math.random(), v:80 + tall * 75});
+  }
+  if (Math.random() < k * 2.2) sparks.push({x:w / 2 + (Math.random() - .5) * 95, y:h - 45, a:0, life:1 + Math.random(), s:Math.random() * 6});
+  x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); x.globalCompositeOperation = "lighter";
+  for (let i = flames.length; i--;) { const f = flames[i]; f.a += k; const q = f.a / f.life; if (q >= 1) { flames.splice(i, 1); continue; }
+    f.y -= f.v * k; f.x += (Math.sin(t * 6 + f.s) * 14 + sway * 12 + (f.home - f.x) * 1.5) * k;
+    const r = f.r * (1 - q * .72), sp = HEAT[Math.min(3, Math.floor(q * 4))];
+    x.globalAlpha = Math.min(1, q * 8) * (1 - q * q) * .8; x.drawImage(sp, f.x - r, f.y - r * 1.5, r * 2, r * 3); }
+  for (let i = sparks.length; i--;) { const f = sparks[i]; f.a += k; const q = f.a / f.life; if (q >= 1) { sparks.splice(i, 1); continue; }
+    x.globalAlpha = 1 - q; x.fillStyle = "#ffcf7a"; x.beginPath(); x.arc(f.x + Math.sin(t * 5 + f.s) * 7, f.y - q * 105, 1.4, 0, 7); x.fill(); }
+}
+const firelight = document.querySelector(".firelight");
+let lastFire = 0;
+function burn(now){
+  requestAnimationFrame(burn);
+  if (now - lastFire < 30 || active) return;   // about 30 frames a second, resting while a book is open
+  const k = Math.min(.1, (now - lastFire) / 1000); lastFire = now;
+  const cv = document.getElementById("fire"); if (cv) fireStep(cv, k);
+  const t = now / 1000; firelight.style.opacity = (.84 + Math.sin(t * 7.3) * .05 + Math.sin(t * 12.7) * .04 + Math.sin(t * 2.1) * .06).toFixed(3);
+}
+function lightFire(){
+  if (!calm.matches) return requestAnimationFrame(burn);
+  firelight.style.opacity = .85;                 // reduced motion: a still fire
+  const still = () => { const cv = document.getElementById("fire"); flames.length = 0; for (let i = 0; i < 45; i++) fireStep(cv, .03); }; still(); addEventListener("resize", () => setTimeout(still, 250));
+}
+
+/* ---------- the cat ---------- */
+function drawCat(decor){
+  const deep = G.floorH > 260, z = deep ? 2.1 : 1, w = 150 * z, h = 79 * z;
+  const y = FLOOR - 2 + (deep ? G.rugY[0] + (G.rugY[1] - G.rugY[0]) * .62 : 98) - h, x = G.SW / 2 + (deep ? 30 : 95);
+  const fur = "#d9823b", dark = "#a95622";
+  decor.insertAdjacentHTML("beforeend", `<button class="cat" type="button" aria-label="A sleeping cat" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" viewBox="0 0 160 84"><defs>
+    <radialGradient id="fur" cx=".45" cy=".2" r=".95"><stop offset="0" stop-color="#f2a85c"/><stop offset=".55" stop-color="${fur}"/><stop offset="1" stop-color="#8f4a22"/></radialGradient></defs>
+    <ellipse cx="82" cy="78" rx="76" ry="8" fill="#000" opacity=".4"/>
+    <g class="breath"><path d="M20 66 C10 34 46 9 86 10 C128 11 154 36 150 62 C148 78 118 80 84 79 C48 80 24 80 20 66z" fill="url(#fur)"/>
+      <g stroke="${dark}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"><path d="M74 13 q-5 10 -2 20"/><path d="M90 12 q-2 11 3 21"/><path d="M106 15 q1 10 8 18"/><path d="M121 21 q3 9 11 14"/><path d="M135 32 q3 6 9 9"/></g>
+      <path d="M100 76 C92 52 108 40 124 44 C142 49 146 66 138 76z" fill="#e59549" opacity=".75"/></g>
+    <path d="M147 58 C156 76 128 82 96 78" stroke="${fur}" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <g class="tailtip"><path d="M100 78.500 C86 78 74 77 62 73" stroke="${fur}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M69 75.500 L61 72.500" stroke="#fbe6cc" stroke-width="12" stroke-linecap="round"/><path d="M90 72 v13 M80 71 v12" stroke="${dark}" stroke-width="3.500" opacity=".7"/></g>
+    <g class="head"><g class="ear"><path d="M22 42 L20 20 L38 32z" fill="${fur}"/><path d="M25 38 L24 27 L33 33z" fill="#f0b9a0"/></g><path d="M48 31 L62 20 L63 43z" fill="${fur}"/><path d="M52 32 L59 27 L60 38z" fill="#f0b9a0"/>
+      <ellipse cx="42" cy="51" rx="25" ry="20" fill="url(#fur)"/><ellipse cx="38" cy="60" rx="14" ry="9.500" fill="#fbe6cc"/>
+      <path d="M42 33 v8 M35 34 l1.500 7 M49 34 l-1.500 7" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+      <g class="lid" fill="none" stroke="#4a2412" stroke-width="2.200" stroke-linecap="round"><path d="M22 51 q5 4.500 10 0"/></g><path d="M47 51 q5 4.500 10 0" fill="none" stroke="#4a2412" stroke-width="2.200" stroke-linecap="round"/>
+      <g class="eye"><ellipse cx="27" cy="50.500" rx="5.600" ry="4.800" fill="#cfe06a" stroke="#4a2412" stroke-width="1.300"/><ellipse cx="27" cy="50.500" rx="1.500" ry="4.200" fill="#1a1010"/></g>
+      <path d="M35.500 56 h5 l-2.500 3z" fill="#d9706a"/><path d="M38 59 q-3 4 -6 2 M38 59 q3 4 6 2" fill="none" stroke="#4a2412" stroke-width="1.300" stroke-linecap="round"/>
+      <path d="M26 59 l-15 -2 M26 62 l-14 3 M51 59 l14 -1 M51 62 l13 4" stroke="#fff" stroke-width=".9" opacity=".7"/></g>
+    <g fill="#f3e9d6" font-family="Fraunces,serif" font-style="italic"><text class="zz" x="24" y="16" font-size="13">z</text><text class="zz" x="16" y="8" font-size="17">z</text></g></svg></button>`);
+}
+document.getElementById("decor").addEventListener("click", e => {
+  const cat = e.target.closest(".cat"); if (!cat) return;
+  cat.classList.add("peek"); clearTimeout(window._cat); window._cat = setTimeout(() => cat.classList.remove("peek"), 2600);
+  sound.purr();
+});
+
+/* ---------- the gramophone: every sound is made here in the browser, and it starts off ---------- */
+function drawGram(decor){
+  decor.insertAdjacentHTML("beforeend", `<button class="gram${sound.on ? " on" : ""}" type="button" aria-label="Gramophone: room sounds" aria-pressed="${sound.on}" style="left:${G.winL + G.winW - 134}px;top:${G.sillTop - 104}px;width:92px;height:106px"><span class="lamptag" aria-hidden="true">${sound.label()}</span><svg width="92" height="106" viewBox="0 0 92 106"><defs>
+    <linearGradient id="horn" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffeeb0"/><stop offset=".4" stop-color="#d9a441"/><stop offset="1" stop-color="#7a5316"/></linearGradient><radialGradient id="bell"><stop offset="0" stop-color="#3a2208"/><stop offset=".55" stop-color="#9a6c22"/><stop offset="1" stop-color="#ffe39a"/></radialGradient></defs>
+    <g class="horn"><path d="M66 72 C76 56 66 48 54 44 L22 48 C38 52 58 56 60 72z" fill="url(#horn)"/><path d="M58 46 C44 50 30 62 22 62 L10 14 C24 18 46 30 58 38z" fill="url(#horn)"/><ellipse cx="17" cy="38" rx="11" ry="26" transform="rotate(-14 17 38)" fill="url(#bell)" stroke="#ffe9a8" stroke-width="2"/></g>
+    <path d="M63 70 v6" stroke="#c9963a" stroke-width="5"/><ellipse cx="46" cy="79" rx="31" ry="7" fill="#17110f"/><g transform="translate(46 79) scale(1 .23)"><g class="disc"><circle r="29" fill="#241a18"/><circle r="22" fill="none" stroke="#4a3a34" stroke-width="2"/><circle r="10" fill="#b3141c"/><path d="M0 -28 A28 28 0 0 1 20 -20 L7 -7z" fill="#fff" opacity=".18"/><circle cx="5" r="2.500" fill="#ffe9a8"/></g></g>
+    <path d="M10 84 h72 l4 18 h-80z" fill="#7a4428"/><path d="M10 84 h72 l1 4 h-74z" fill="#b87a48"/><rect x="4" y="101" width="84" height="5" rx="1.500" fill="#4a2512"/><path d="M36 91 h20 v6 h-20z" fill="#c9963a"/><path d="M84 92 h7 v-7" fill="none" stroke="#c9963a" stroke-width="2.500" stroke-linecap="round"/>
+    <text class="note" x="6" y="12">♪</text><text class="note" x="22" y="6">♫</text><text class="note" x="-4" y="22">♪</text></svg></button>`);
+}
+document.getElementById("decor").addEventListener("click", e => { if (e.target.closest(".gram")) sound.toggle(); });
+
 function rollLadder(x, jump){
   const el = document.querySelector(".ladder"), to = Math.round(Math.max(G.ladMin, Math.min(G.ladMax, x)));
   const by = to - (G.ladX ?? to); G.ladX = to;
@@ -721,11 +935,16 @@ function rollLadder(x, jump){
 
 function render(){
   E = now(); room.dataset.time = E.time;
-  const s = Math.min(1, innerWidth / 1200);
+  // the whole room, floor included, fits the window without scrolling (down to a readable minimum)
+  const left = innerHeight - document.querySelector("header").offsetHeight;
+  const s = Math.min(1, innerWidth / 1200, Math.max(.5, left / (FLOOR + 120)));
   G.SW = innerWidth / s;
   const stage = document.getElementById("stage");
   stage.style.setProperty("--s", s); stage.style.width = G.SW + "px";
-  document.getElementById("stageWrap").style.height = 970 * s + "px";
+  G.floorH = Math.round(Math.max(122, Math.min(1250, left / s - FLOOR + 2)));
+  stage.style.setProperty("--spill", (G.floorH > 260 ? Math.round(G.floorH * .45) : 95) + "px");
+  const H = FLOOR - 2 + G.floorH; stage.style.height = H + "px";
+  document.getElementById("stageWrap").style.height = H * s + "px";
   buildWall();
   Object.assign(document.getElementById("glass").dataset, {time:E.time, season:E.season});
   document.getElementById("glass").innerHTML = `<div class="moon"></div><div class="ground"></div>`;
@@ -736,13 +955,14 @@ render();
 document.fonts && document.fonts.ready.then(render);
 let drawnAt = innerWidth;
 addEventListener("resize", () => {
-  if (innerWidth === drawnAt) return;
-  drawnAt = innerWidth; clearTimeout(window._r); window._r = setTimeout(render, 150); });
+  const size = innerWidth < 700 ? innerWidth : innerWidth + "x" + innerHeight;
+  if (size === drawnAt) return;
+  drawnAt = size; clearTimeout(window._r); window._r = setTimeout(render, 150); });
 
-setInterval(() => { const n = now(); if (n.time !== E.time || n.month !== E.month) render(); }, 60000);
+setInterval(() => { const n = now(); if (n.time !== E.time || n.month !== E.month) { render(); sound.weather(); } }, 60000);
 
 /* ---------- depth: distant things follow you, near things slide the other way ---------- */
-const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".ladder", -5], [".rug", -5]];
+const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".gram", -6], [".ladder", -5], [".rug", -5], [".cat", -5]];
 const eye = {x:0, y:0, tx:0, ty:0, raf:0};
 function look(){
   eye.x += (eye.tx - eye.x) * .09; eye.y += (eye.ty - eye.y) * .09;
@@ -800,6 +1020,7 @@ chips.forEach(g => {
 });
 
 /* ---------- open a book ---------- */
+requestAnimationFrame(lightFire);
 const ov = document.getElementById("overlay"), bookEl = document.getElementById("book"), page = document.getElementById("page"), front = document.getElementById("front");
 const flySpine = document.getElementById("flySpine");
 let active = null;   // {spine, anim, phase: "out" | "open" | "back"}
@@ -852,7 +1073,7 @@ function openBook(n, spine){
   me.anim = bookEl.animate(frames, {duration:FLY(), fill:"both"});
   me.anim.onfinish = () => {
     if (me.phase === "back") return shelve(me);   // closed again mid-flight
-    me.phase = "open"; me.anim.cancel(); ov.classList.remove("fly"); ov.classList.add("open");
+    me.phase = "open"; me.anim.cancel(); ov.classList.remove("fly"); ov.classList.add("open"); sound.page();
     bookEl.animate([{transform:"translateX(0)"}, {transform:`translateX(${bookEl.offsetWidth / 2}px)`}], {duration:calm.matches ? 0 : 1000, easing:"cubic-bezier(.6,.05,.25,1)"});
   };
 }
