@@ -52,9 +52,33 @@
     background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
   .glass,.mullions{position:absolute; inset:30px 24px 0; border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
   .glass{overflow:hidden; background:linear-gradient(180deg,#0b2240 0%,#12406a 45%,#1d6a8a 80%,#2a8aa0 100%)}
+  .glass[data-time=dawn]{background:linear-gradient(180deg,#3b4a86,#a5739f 42%,#f0a88c 72%,#ffe0b0)}
+  .glass[data-time=day]{background:linear-gradient(180deg,#4a94d0,#92c9ea 55%,#dff0f6)}
+  .glass[data-time=sunset]{background:linear-gradient(180deg,#2a2a66,#83407a 38%,#e36f4c 68%,#ffc46a)}
+  /* snow day: heavy sky, thick flakes, everything capped in white */
+  .glass[data-season=winter][data-time=day]{background:linear-gradient(180deg,#7890a8,#a9bccb 50%,#dbe6ed)}
+  .glass[data-season=winter][data-time=day] .moon{opacity:.4; background:radial-gradient(circle,#fff,#f3f1e6); box-shadow:0 0 70px 40px rgba(255,255,255,.5)}
+  .glass[data-season=winter][data-time=day]::after{box-shadow:inset 0 0 38px 10px rgba(255,255,255,.55); border-radius:inherit}
+  .glass[data-season=winter][data-time=day] .ground{height:96px; background:linear-gradient(#fff,#d3e0ea)}
+  .glass .caps{position:absolute; left:0; top:0; filter:drop-shadow(0 1px 1px rgba(80,110,140,.45))}
+  .glass .stars{position:absolute; inset:0; width:100%; height:70%}
   .glass .moon{position:absolute; left:10%; top:148px; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 40% 40%,#fffbe8,#e9f1ff 60%,#bcd3ec); box-shadow:0 0 40px 18px rgba(200,230,255,.3)}
-  .glass .ground{position:absolute; left:-10px; right:-10px; bottom:-20px; height:70px; border-radius:50% 50% 0 0; background:linear-gradient(#eaf4fb,#bcd6e8)}
-  .glass svg.tree{position:absolute; inset:0; width:100%; height:100%}
+  .glass[data-time=day] .moon{left:12%; top:134px; width:62px; height:62px; background:radial-gradient(circle,#fffdf0,#ffeaa0 65%,#ffd970); box-shadow:0 0 60px 30px rgba(255,240,180,.55)}
+  .glass[data-time=dawn] .moon{left:70%; top:74%; width:70px; height:70px; background:radial-gradient(circle,#fff6dc,#ffd29a); box-shadow:0 0 80px 40px rgba(255,214,160,.6)}
+  .glass[data-time=sunset] .moon{left:40%; top:70%; width:82px; height:82px; background:radial-gradient(circle,#fff0c0,#ffb45a 70%,#ff9340); box-shadow:0 0 90px 45px rgba(255,150,80,.55)}
+  .glass[data-season=spring] .ground{background:linear-gradient(#a9cf7c,#7fae5a)}
+  .glass[data-season=summer] .ground{background:linear-gradient(#7fb552,#4f8a3c)}
+  .glass[data-season=autumn] .ground{background:linear-gradient(#c79a4c,#96642f)}
+  .glass[data-time=night]:not([data-season=winter]) :is(.ground,.leaves){filter:brightness(.42) saturate(.8)}
+  .glass:is([data-time=dawn],[data-time=sunset]) :is(.ground,.leaves){filter:brightness(.8) sepia(.25)}
+  .glass .ground{position:absolute; left:-20px; right:-20px; bottom:-20px; height:70px; border-radius:50% 50% 0 0; background:linear-gradient(#eaf4fb,#bcd6e8)}
+  .glass svg.tree{position:absolute; left:-18px; top:0; width:calc(100% + 36px); height:100%; will-change:translate}
+  .flake.petal{border-radius:70% 10% 70% 10%; animation-name:flutter}
+  .flake.leaf{border-radius:10% 80% 10% 80%; animation-name:flutter}
+  @keyframes flutter{from{transform:translate(0,-20px) rotate(0)}50%{transform:translate(calc(var(--dx) * -1),270px) rotate(200deg) rotateY(60deg)}to{transform:translate(var(--dx),560px) rotate(420deg)}}
+  .firefly{position:absolute; width:4px; height:4px; border-radius:50%; background:#f4ff9a; box-shadow:0 0 8px 3px rgba(225,255,110,.7); animation:firefly 6s ease-in-out infinite}
+  .glass[data-time=day] .firefly{width:3px; height:3px; background:#fff; box-shadow:none; opacity:.8}
+  @keyframes firefly{0%,100%{transform:none; opacity:0}25%{opacity:1}50%{transform:translate(var(--dx),-30px); opacity:.15}75%{opacity:1; transform:translate(calc(var(--dx) * .4),-55px)}}
   .flake{position:absolute; top:-10px; border-radius:50%; background:#fff; opacity:.9; animation:fall linear infinite}
   @keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--dx,20px),560px)}}
   .mullions{pointer-events:none; box-shadow:0 0 0 7px #8f5a50, 0 0 0 9px #3f2430, 0 4px 14px 8px rgba(0,0,0,.45), inset 0 8px 16px rgba(0,0,0,.45);
@@ -70,6 +94,8 @@
   /* lamp, ladder */
   .deco{position:absolute; pointer-events:none}
   .deco svg{display:block; overflow:visible}
+  .rail{z-index:1}
+  .ladder{z-index:3}
 
   .lamp{position:absolute; width:96px; height:112px; padding:0; border:0; background:none; cursor:pointer; border-radius:6px; z-index:4}
   .lamp svg{display:block; overflow:visible}
@@ -89,13 +115,18 @@
   @keyframes nudge{50%{translate:0 -5px}}
   .knowslamp .lamp:not(:hover):not(:focus-visible) .lamptag{opacity:0}
   .moonlight{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 1s; mix-blend-mode:screen; z-index:4;
-    background:radial-gradient(ellipse 620px 560px at 50% 340px, rgba(70,130,210,.3), transparent 75%),
-      radial-gradient(ellipse 330px 60px at 50% 905px, rgba(130,180,240,.38), transparent 75%)}
+    background:radial-gradient(ellipse 620px 560px at 50% var(--beamY), var(--beam,rgba(70,130,210,.3)), transparent 75%),
+      radial-gradient(ellipse 330px 60px at 50% var(--poolY), var(--pool,rgba(130,180,240,.38)), transparent 75%)}
+  .room[data-time=day]{--beam:rgba(150,180,200,.34); --pool:rgba(215,225,230,.42)}
+  .room[data-time=dawn]{--beam:rgba(220,140,130,.3); --pool:rgba(255,190,160,.4)}
+  .room[data-time=sunset]{--beam:rgba(230,110,60,.32); --pool:rgba(255,150,80,.45)}
+  .room:not([data-time=night]) .moonlight{opacity:.35}
 
   /* lamp off: everything falls to moonlight except the fairy lights and the current read */
-  .floor,.rug,.sill,.board,.plinth,.ladder,.wreath{transition:filter .8s}
+  .floor,.rug,.sill,.board,.plinth,.rail,.wreath{transition:filter .8s}
+  .ladder{transition:filter .8s, transform 1.1s cubic-bezier(.45,.05,.25,1)}
   .case,.back{transition:box-shadow .8s}
-  .dark .floor,.dark .rug,.dark .sill,.dark .plinth,.dark .ladder,.dark .wreath{filter:brightness(.42) saturate(.75)}
+  .dark .floor,.dark .rug,.dark .sill,.dark .plinth,.dark .rail,.dark .ladder,.dark .wreath{filter:brightness(.42) saturate(.75)}
   .dark .board{filter:brightness(.5) saturate(.7)}
   .dark .case{box-shadow:0 30px 50px -10px rgba(0,0,0,.6), inset 0 0 0 1500px rgba(10,10,34,.62)}
   .dark .window,.dark header{box-shadow:inset 0 0 0 1500px rgba(10,10,34,.62)}
@@ -109,8 +140,12 @@
   .dark .spine:not(.cur){filter:brightness(.36) saturate(.7)}
   .dark .spine:not(.cur):hover,.dark .spine:not(.cur):focus-visible{filter:brightness(.85)}
   .dark .spine.cur .face{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 34px 12px rgba(255,205,115,.75); animation:none}
+  .dark .spine.hit:not(.cur){filter:brightness(.95)}
+  .dark .spine.dim:not(.cur){filter:brightness(.2) saturate(.4)}
   .dark .window-garland > path{opacity:.5}
   .dark .moonlight{opacity:1}
+  body{transition:background-color .8s}
+  body:has(.dark),.room.dark{background:#0a060a}
   .dark .lamp .halo{opacity:0}
   .dark .lamp .shade{fill:#5b4a4c}
 
@@ -172,7 +207,42 @@
   .back > .bookend{flex:none; align-self:flex-end; width:7px; height:120px; margin-left:1px; border-radius:2px 2px 0 0;
     background:linear-gradient(90deg,#2b2b2b,#6a6a6a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5); position:relative}
   .back > .bookend::after{content:""; position:absolute; bottom:0; left:0; width:34px; height:5px; background:linear-gradient(180deg,#5a5a5a,#2b2b2b); border-radius:0 2px 0 0}
-  .spine.dim{opacity:.2; filter:grayscale(.8)}
+  /* filtering: matches step forward into the light, the rest fall back into shadow */
+  .spine.dim{filter:brightness(.3) saturate(.45)}
+  .spine.hit{transform:translateY(-9px) scale(1.05); z-index:2; filter:brightness(1.1)}
+  .spine.hit .face{box-shadow:0 0 0 1px rgba(255,226,166,.75), 0 0 16px 3px rgba(255,205,120,.5), 3px 6px 8px rgba(0,0,0,.6)}
+  .spine.hit:hover{transform:translateY(-15px) scale(1.07)}
+  .filtering .back.lit::before{opacity:.45}
+  /* paper grain, book cloth on the hardcovers, rubbed edges, and foil that catches the light */
+  .face::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none; mix-blend-mode:overlay; opacity:.6;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .spine.hc .face::before{mix-blend-mode:normal; opacity:1;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.055) 0 .7px, transparent .7px 1.7px), repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 .7px, transparent .7px 1.7px),
+      linear-gradient(180deg, transparent 6px, rgba(0,0,0,.3) 6px 7px, rgba(255,255,255,.18) 7px 8px, transparent 8px), linear-gradient(0deg, transparent 6px, rgba(0,0,0,.3) 6px 7px, rgba(255,255,255,.18) 7px 8px, transparent 8px)}
+  .txt,.fav{z-index:2}
+  .sheen{position:absolute; left:-20%; right:-20%; top:0; height:45%; z-index:3; pointer-events:none; opacity:0; transform:translateY(-120%);
+    background:linear-gradient(170deg, transparent, rgba(255,246,214,.6) 50%, transparent)}
+  .spine:hover .sheen,.spine:focus-visible .sheen{animation:sheen .9s ease-out}
+  @keyframes sheen{0%{opacity:1; transform:translateY(-110%)}100%{opacity:1; transform:translateY(240%)}}
+  .spine.hc .ti,.spine.hc .au{-webkit-background-clip:text; background-clip:text; background-size:100% 300%; background-position:0 100%}
+  .spine.hc .ti{background-image:linear-gradient(180deg, var(--tc) 42%, #fff3c0 50%, var(--tc) 58%)}
+  .spine.hc .au{background-image:linear-gradient(180deg, var(--acol) 42%, #fff3c0 50%, var(--acol) 58%)}
+  .spine.hc:hover .ti,.spine.hc:hover .au{color:transparent; animation:foil 1.6s ease-in-out infinite}
+  @keyframes foil{from{background-position:0 100%}to{background-position:0 0}}
+  /* the gap waiting for the next book */
+  .nextslot{flex:none; align-self:flex-end; margin:0 1px 0 2px; padding:0; cursor:pointer; border:1.5px dashed rgba(255,214,140,.75); border-bottom:0; border-radius:3px 3px 0 0;
+    background:linear-gradient(0deg, rgba(255,196,100,.4), rgba(255,196,100,.08)); color:#ffe2a6; writing-mode:vertical-rl; font:600 10.5px Cinzel,serif; letter-spacing:.08em; white-space:nowrap;
+    animation:await 3s ease-in-out infinite}
+  .nextslot:hover,.nextslot:focus-visible{background:rgba(255,196,100,.5); outline:none; color:#fff}
+  @keyframes await{0%,100%{box-shadow:0 0 6px rgba(255,200,110,.25)}50%{box-shadow:0 0 18px 3px rgba(255,200,110,.65)}}
+  .nextcard{position:fixed; z-index:16; width:240px; padding:16px 18px; background:#fbf7ef; border-radius:4px; box-shadow:0 14px 34px rgba(0,0,0,.6); visibility:hidden; opacity:0; transform:translateY(8px) rotate(-1.5deg); transition:.25s;
+    background-image:linear-gradient(transparent 43px, #d9857f 43px 44px, transparent 44px)}
+  .nextcard.on{visibility:visible; opacity:1; transform:rotate(-1.5deg)}
+  .nextcard b{display:block; font:700 15px Cinzel,serif; color:#8e1218; margin-bottom:14px}
+  .nextcard p{margin:0 0 6px; font:15px/1.4 Fraunces,serif; color:#4a3e35}
+  .mote{position:absolute; width:2.5px; height:2.5px; border-radius:50%; background:#ffe7b5; pointer-events:none; z-index:2; opacity:0; animation:mote 12s linear infinite}
+  .dark .mote{display:none}
+  @keyframes mote{0%{opacity:0; transform:none}20%{opacity:.75}75%{opacity:.5}100%{opacity:0; transform:translate(var(--dx), var(--dy))}}
   .spine.cur .face{box-shadow:0 0 0 1.5px #ffd27a, 0 0 16px 4px rgba(255,210,122,.55); animation:nowglow 2.6s ease-in-out infinite}
   @keyframes nowglow{50%{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 26px 8px rgba(255,210,122,.8)}}
   .nowtag{position:absolute; top:22px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:3px 8px 3px 14px; white-space:nowrap; z-index:3;
@@ -181,7 +251,7 @@
   .nowtag::before{content:""; position:absolute; left:5px; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%; background:#2c1a2a}
   .nowtag::after{content:""; position:absolute; left:50%; top:-10px; width:1px; height:10px; background:#c9a24a}
   @keyframes sway{50%{transform:translateX(-50%) rotate(2deg)}}
-  .spine.pulled{transform:none; opacity:0; transition:none}
+  .spine.pulled{opacity:0; transition:none}
   .ribbon{position:absolute; top:-26px; left:58%; width:7px; height:44px; background:linear-gradient(90deg,#8e1218,#c62a30,#8e1218); z-index:0;
     clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
   .fav{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:min(18px, calc(var(--w) - 6px)); aspect-ratio:1; border-radius:50%;
@@ -217,6 +287,7 @@
   .overlay.open .book{transform:translateX(calc(var(--bw)/2))}
   /* inside pages stay hidden in flight, or they show through the spine */
   .overlay.fly .page,.overlay.fly .backside{visibility:hidden}
+  .overlay.open .side{visibility:hidden}
   /* the solid sides of the book, seen while it turns */
   .side{position:absolute; left:0; top:0; pointer-events:none}
   .side.sp{width:var(--bd); height:100%; transform-origin:left center; transform:translateZ(calc(var(--bd) * -1)) rotateY(-90deg)}
@@ -250,6 +321,29 @@
   .close{position:fixed; top:18px; right:22px; background:#f8f3ea; border:0; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; color:var(--ink)}
 
 
+  @media (max-width:699px){
+    header{padding:7px 7px 0; position:sticky; top:calc(var(--signH,0px) * -1); z-index:6}   /* the title scrolls away, the category rail stays */
+    .sign{padding:18px 10px 14px}
+    header h1{font-size:min(7.1vw,44px); white-space:nowrap}
+    header p{font-size:13px; line-height:1.35; margin-top:5px; min-height:2.7em; text-wrap:balance}
+    .filters{flex-wrap:nowrap; justify-content:flex-start; margin:0 -7px; padding:8px 22px 9px; gap:7px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain}
+    .filters::-webkit-scrollbar{display:none}
+    .chip{flex:none; padding:10px 12px; font-size:11.5px}
+    header::after{content:""; position:absolute; right:0; bottom:0; width:38px; height:50px; pointer-events:none; background:linear-gradient(90deg,transparent,#5a3238)}   /* hints that the row swipes */
+    .overlay.open .book{transform:none}   /* one page at a time, centred */
+    .page{padding:24px 22px}
+    .page h2{font-size:26px}
+    .blurb{font-size:17px}
+    .note{font-size:15px}
+    .close{top:12px; right:12px; width:44px; height:44px}
+  }
+  .tall .glass .moon{top:42px; left:17%}
+  .tall .mullions{background:
+      linear-gradient(90deg, transparent calc(33.33% - 5px), #744640 calc(33.33% - 5px) calc(33.33% + 5px), transparent calc(33.33% + 5px) calc(66.66% - 5px), #744640 calc(66.66% - 5px) calc(66.66% + 5px), transparent calc(66.66% + 5px)),
+      linear-gradient(180deg, transparent calc(50% - 5px), #744640 calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px))}
+  .tall .glass[data-time=dawn] .moon{top:62%; left:66%}
+  .tall .glass[data-time=sunset] .moon{top:56%; left:42%}
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 </style>
 </head>
@@ -258,7 +352,7 @@
   <header>
     <div class="sign">
       <h1>The JS Book Club Library</h1>
-      <p>Besties in life and in literature · filling these shelves together since January 2023</p>
+      <p id="sub" aria-live="polite">Besties in life and in literature · filling these shelves together since January 2023</p>
     </div>
     <div class="filters" id="filters"></div>
   </header>
@@ -275,6 +369,7 @@
 </div>
 <div class="vignette"></div>
 <div class="tip" id="tip"></div>
+<div class="nextcard" id="nextcard" role="status"></div>
 
 <div class="overlay" id="overlay" aria-hidden="true">
   <button class="close" id="close" aria-label="Close">✕</button>
@@ -304,15 +399,15 @@ const LIB = {
  3:{t:"Frankenstein",a:"Mary Shelley",tags:["Classics","Fiction"],dims:[5.5,8.5,0.65],fav:1,blurb:"The original 1818 tale of a creator and the creature he abandons.",
    sp:{bg:"linear-gradient(#5a2018,#4a1a14 60%,#1d1517 75%)",tf:F.cin,tc:"#fff",af:F.inter,aw:300,at:"none",acol:"#e8e0dc",order:"ta",pb:"30px"}},
  4:{t:"The Body Keeps the Score",a:"Bessel van der Kolk, M.D.",tags:["Psychology","Nonfiction"],dims:[5.5,8.4,1.0],blurb:"How trauma reshapes body and brain, and paths toward healing.",
-   sp:{bg:"#417dbc",tf:F.cor,tc:"#111",tt:"uppercase",tls:".12em",af:F.cor,acol:"#111",order:"ta",dot:"#f2d24b"}},
+   sp:{bg:"#417dbc",tf:F.cor,tc:"#fff6da",tt:"uppercase",tls:".12em",af:F.cor,acol:"#fff6da",order:"ta",dot:"#f2d24b"}},
  5:{t:"The Emperor of All Maladies",a:"Siddhartha Mukherjee",tags:["Medicine","Nonfiction"],dims:[6,9,1.35],blurb:"A 'biography' of cancer, from ancient Egypt to modern labs.",
    sp:{bg:img(5),base:"#e6d8bc",pos:"2%",tf:F.cor,tw:600,tc:"#2b241c",tt:"uppercase",tls:".18em",af:F.cor,acol:"#2b241c",als:".18em",order:"ta"}},
  6:{t:"Where Do We Go from Here: Chaos or Community?",a:"Martin Luther King, Jr.",tags:["History","Nonfiction"],dims:[4.2,7,0.6],blurb:"King's last book: a vision for the movement after legal victories.",
    sp:{bg:"#f1ecdb",tf:F.pf,ts:"italic",tc:"#1a1a1a",af:F.pf,at:"none",aw:700,acol:"#d0532a",order:"ta",short:"Where Do We Go from Here"}},
  7:{t:"My Brilliant Friend",a:"Elena Ferrante",tags:["Historical Fiction"],dims:[5.3,8.25,0.9],blurb:"Lila and Elena, a lifelong friendship forged in postwar Naples.",
-   sp:{bg:"linear-gradient(#fff 0 55%, #c97f86 55%)",tf:F.pf,tw:900,tc:"#fff",af:F.pf,aw:900,at:"none",acol:"#111",order:"at"}},
+   sp:{bg:"linear-gradient(#fff 0 46%, #c97f86 46%)",tf:F.pf,tw:900,tc:"#fff",af:F.pf,aw:900,at:"none",acol:"#111",order:"at"}},
  8:{t:"Midnight's Children",a:"Salman Rushdie",tags:["Magical Realism","Historical Fiction"],dims:[5.2,8,1.2],blurb:"Born at the stroke of India's independence, and bound to its fate.",
-   sp:{bg:"#fff9ec",band:"#d6343a",bt:"16px",bb:"16px",pt:"26px",pb:"26px",tf:F.cin,tc:"#1f7f8f",tt:"uppercase",tls:".08em",af:F.cin,acol:"#1f7f8f",order:"at",dot:"#d6343a"}},
+   sp:{bg:"#fff9ec",band:"#d6343a",bt:"16px",bb:"16px",pt:"19px",pb:"19px",tf:F.cin,tc:"#1f7f8f",tt:"uppercase",tls:".02em",als:"0",af:F.cin,acol:"#1f7f8f",order:"at",dot:"#d6343a"}},
  9:{t:"The Poppy War",a:"R.F. Kuang",tags:["Fantasy","Fiction"],dims:[6,9,1.3],blurb:"A war orphan, a military academy and a god-fuelled power. Book One.",
    sp:{bg:img(9),base:"#e0532a",pos:"62%",tint:"rgba(230,80,38,.25)",tf:F.ral,tw:300,tc:"#fff",tt:"uppercase",tls:".04em",af:F.ral,acol:"#fff",order:"at"}},
  10:{t:"The Dragon Republic",a:"R.F. Kuang",tags:["Fantasy","Fiction"],dims:[6,9,1.5],blurb:"Rin joins a rebellion and questions whom she's fighting for. Book Two.",
@@ -326,7 +421,7 @@ const LIB = {
  14:{t:"Yellowface",a:"R.F. Kuang",tags:["Fiction"],dims:[6,9,1.15],hc:1,blurb:"A stolen manuscript and the publishing industry's ugliest corners.",
    sp:{bg:"#f6d200",tf:F.anton,tw:400,tc:"#111",tt:"uppercase",tls:".02em",af:F.cour,acol:"#111",order:"ta"}},
  15:{t:"Gray Matters",a:"Theodore H. Schwartz",tags:["Medicine","Nonfiction"],dims:[6,9,1.2],hc:1,audio:1,blurb:"A neurosurgeon's frank account of operating on the brain.",
-   sp:{bg:"linear-gradient(90deg,#86bfe8,#9acdf0)",tf:F.osw,tw:500,tc:"#fff",tt:"uppercase",tls:".06em",af:F.osw,aw:500,acol:"#fff",order:"ta"}},
+   sp:{bg:"linear-gradient(90deg,#4a8fc0,#62a5d3)",tf:F.osw,tw:500,tc:"#fff",tt:"uppercase",tls:".06em",af:F.osw,aw:500,acol:"#fff",order:"ta"}},
  16:{t:"Piranesi",a:"Susanna Clarke",tags:["Fantasy"],dims:[5.5,8.25,0.75],blurb:"A man lives in an infinite House of halls, statues and tides.",
    sp:{bg:img(16),base:"#262c6e",pos:"12%",tint:"rgba(20,24,80,.3)",tf:F.cin,tc:"#efe2c2",tt:"uppercase",tls:".08em",af:F.cin,acol:"#d6b35a",order:"at"}},
  17:{t:"These Truths",a:"Jill Lepore",tags:["History","Nonfiction"],dims:[6.1,9.25,1.9],blurb:"A sweeping one-volume history of the United States.",
@@ -347,7 +442,7 @@ const LIB = {
  24:{t:"Animal Farm",a:"George Orwell",tags:["Classics","Fiction"],dims:[5.2,8,0.45],blurb:"All animals are equal, but some are more equal than others.",
    sp:{bg:"linear-gradient(#292622 0 72%, #f0a6cf 72%)",tf:F.kau,tw:400,tc:"#fff",at:"none",af:F.kau,aw:400,acol:"#292622",order:"ta"}},
  25:{t:"Educated",a:"Tara Westover",tags:["Memoir","Nonfiction"],dims:[6.4,9.5,1.3],hc:1,fav:1,blurb:"From a survivalist family in Idaho to a PhD at Cambridge.",
-   sp:{bg:"#f4efdd",band:"linear-gradient(#e9a43a,#a32a2c)",bb:"22%",bt:"6px",tf:F.dms,tw:400,tc:"#1c4b8c",af:F.inter,aw:600,acol:"#fff",als:".2em",order:"ta",pb:"34px"}},
+   sp:{bg:"#f4efdd",band:"linear-gradient(#e9a43a,#a32a2c)",bb:"22%",bt:"6px",tf:F.dms,tw:400,tc:"#1c4b8c",af:F.inter,aw:600,acol:"#8e2a2c",als:".2em",order:"ta",pb:"24%"}},
  26:{t:"Attached",a:"Amir Levine & Rachel Heller",tags:["Psychology","Nonfiction"],dims:[5.5,8.4,0.8],blurb:"Attachment theory and how it shapes adult relationships.",
    sp:{bg:"#fbfbfa",tf:F.pf,tc:"#c0392b",af:F.cor,acol:"#666",order:"ta",dot:"#d4402c",short:"Attached."}},
  27:{t:"What I Talk About When I Talk About Running",a:"Haruki Murakami",tags:["Memoir","Nonfiction"],dims:[5.2,8,0.45],blurb:"Murakami on running, writing and getting older.",
@@ -375,6 +470,9 @@ const YEARS = [
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
 ];
+/* The club's next read, shown on the card in the glowing gap. Leave empty until it's decided;
+   one book reads as the pick, several read as contenders. e.g. [{t:"Title", a:"Author"}] */
+const NEXT_UP = [];
 /* Shelves run oldest year → newest; each year's books stay in reading order, so the
    current reads end up last, right next to the bookend. */
 const SHELF_ORDER = [...YEARS].reverse();
@@ -399,7 +497,7 @@ for (const [n, b] of Object.entries(LIB)) {
   let inner = s.order === "at" ? author + title + dot : title + author + dot;
   if (s.auTop) inner = title + `<span></span>`;
   el.innerHTML = (b.current ? `<span class="ribbon" title="Currently reading"></span>` : "") +
-    `<span class="face"><span class="art"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
+    `<span class="face"><span class="art"></span><span class="sheen"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
     (s.auTop ? `<span class="txt" style="inset:8px 0 auto;height:calc(var(--h)*.2 - 8px);justify-content:center">${author}</span>` : "") +
     (b.fav ? `<span class="fav" title="Club favourite">👍</span>` : "") + `</span>`;
   spines[n] = el;
@@ -407,16 +505,19 @@ for (const [n, b] of Object.entries(LIB)) {
 
 
 /* ---------- one continuous wall of bookcases; every year gets its own compartment, cut to fit its books ---------- */
-const TOP = 0, FLOOR = 850, ARCH = 170, PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10, BACKPAD = 16, ROWS = 3;
+// phones get their own layout: the window on top, then one tall bookcase with a shelf per year
+const PHONE = 700, isPhone = () => innerWidth < PHONE;
+let TOP, FLOOR, ARCH, ROWS;
+const PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10, BACKPAD = 16;
 let G = {};
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
-  const SW = G.SW, winW = Math.round(Math.max(400, Math.min(560, 400 + (SW - 1500) * .4))), winL = Math.round(SW / 2 - winW / 2);
-  G.winL = winL; G.winW = winW; G.winTop = TOP;
+  const SW = G.SW, winW = G.tall ? SW : Math.round(Math.max(400, Math.min(560, 400 + (SW - 1500) * .4))), winL = Math.round(SW / 2 - winW / 2);
+  G.winL = winL; G.winW = winW; G.winTop = 0;
   G.bayH = (FLOOR - TOP - PAD - PLINTH) / ROWS - BOARD;
-  G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
+  G.sides = G.tall ? [{x:0, w:SW}] : [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
   // the case under the window lines up with the bottom row of the side cases; the sill sits on top of it
-  G.lowTop = TOP + (ROWS - 1) * (G.bayH + BOARD);
+  G.lowTop = G.tall ? TOP : TOP + (ROWS - 1) * (G.bayH + BOARD);
   G.sillTop = G.lowTop - 18;
   const win = document.querySelector(".window");
   win.style.cssText = `left:${winL}px;top:${G.winTop}px;width:${winW}px;height:${G.sillTop - G.winTop}px;--arch:${ARCH}px`;
@@ -436,7 +537,7 @@ function drawFloor(){
   document.querySelector(".floor").innerHTML = `<svg width="${W}" height="${H}">${boards}</svg>`;
 
   // u runs -1..1 across the rug, v runs 0..1 from the bookcase towards you
-  const half = G.winW * .62, y0 = 26, y1 = 112;
+  const half = G.tall ? W * .36 : G.winW * .62, y0 = 26, y1 = 112;
   const pt = (u, v) => { const y = y0 + (y1 - y0) * (v * .72 + v * v * .28); return `${(cx + u * half * (1 + (spread - 1) * y / H)).toFixed(1)} ${y.toFixed(1)}`; };
   const quad = (iu, iv, fill, extra = "") => `<path d="M${pt(-1 + iu, iv)} L${pt(1 - iu, iv)} L${pt(1 - iu, 1 - iv)} L${pt(-1 + iu, 1 - iv)}z" fill="${fill}" ${extra}/>`;
   const gem = (u, v, du, dv, fill) => `<path d="M${pt(u - du, v)} L${pt(u, v - dv)} L${pt(u + du, v)} L${pt(u, v + dv)}z" fill="${fill}"/>`;
@@ -464,7 +565,7 @@ function fillShelves(){
 
   // reading order runs across the wall, one shelf row at a time: left case, then right case
   // (the bottom row also runs through the case under the window)
-  const slots = []; const cols = [G.sides[0], {x:G.winL, w:G.winW, low:true}, G.sides[1]];
+  const slots = []; const cols = G.tall ? G.sides : [G.sides[0], {x:G.winL, w:G.winW, low:true}, G.sides[1]];
   for (let r = 0; r < ROWS; r++) cols.forEach((S, si) => { if (!S.low || r === ROWS - 1) slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}); });
   let at = 0;
   SHELF_ORDER.forEach((Y, i) => {
@@ -472,6 +573,13 @@ function fillShelves(){
     while (at < slots.length - 1 && slots[at].used + (slots[at].years.length ? GAP : 0) + w > slots[at].inner) at++;
     const S = slots[at]; S.used += (S.years.length ? GAP : 0) + w; S.years.push({Y, i, w});
   });
+
+  if (!G.tall) {
+    // the ladder may roll anywhere on the right-hand case that wouldn't hide a book
+    const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 2 && S.r > 0 && S.years.length).map(S => S.used + PAD + 6));
+    G.ladMax = G.SW - 92; G.ladMin = Math.min(G.ladMax, right.x + Math.max(8, busy));
+    rollLadder(G.ladMin + (G.ladMax - G.ladMin) * .3, true);
+  }
 
   const cases = document.getElementById("cases");
   cols.forEach((side, si) => {
@@ -493,12 +601,14 @@ function fillShelves(){
           const book = LIB[k], sp = spines[k], bwk = bw(k), h = book.dims[1] * PX + (book.hc ? 3 : 0), cap = PX / 17.5;
           sp.style.setProperty("--w", bwk + "px"); sp.style.setProperty("--h", h + "px");
           sp.style.setProperty("--tfs", Math.min(((book.sp.short || book.t).length > 26 ? 12 : 16) * cap, bwk * 0.45) * (book.sp.tscale || 1) + "px");
-          sp.style.setProperty("--afs", Math.min(9 * cap, bwk * 0.28) + "px");
-          sp.style.setProperty("--pt", 6 * cap + "px");
-          sp.style.setProperty("--pb", (book.fav ? (parseFloat(book.sp.pb) || 30) : 6) * cap + "px");
+          sp.style.setProperty("--afs", Math.min(9 * cap, bwk * 0.36) + "px");
+          const pad = v => v.endsWith("%") ? v : parseFloat(v) * cap + "px";   // keep lettering clear of the colour bands
+          sp.style.setProperty("--pt", pad(book.sp.pt || "6px"));
+          sp.style.setProperty("--pb", pad(book.sp.pb || (book.fav ? "30px" : "6px")));
           back.appendChild(sp);
         });
-        if (isLastYear) back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px" title="Next book goes here"></span>`);
+        if (isLastYear) back.insertAdjacentHTML("beforeend", `<button class="nextslot" type="button" style="width:${ENDROOM * PX - 4}px;height:${8 * PX}px" aria-label="What’s next?">Next read</button><span class="bookend" style="height:${5 * PX}px"></span>`);
+        for (let m = 0; m < 6; m++) back.insertAdjacentHTML("beforeend", `<i class="mote" style="left:${(8 + rand() * 84).toFixed(0)}%;top:${(4 + rand() * 40).toFixed(0)}%;--dx:${(rand() * 60 - 30).toFixed(0)}px;--dy:${(30 + rand() * 70).toFixed(0)}px;animation-duration:${(9 + rand() * 9).toFixed(1)}s;animation-delay:-${(rand() * 18).toFixed(1)}s"></i>`);
         b.lastChild.innerHTML = `<span class="plate">${Y.y}</span>`;
         const cur = Y.books.filter(k => LIB[k].current);
         if (cur.length) requestAnimationFrame(() => {
@@ -517,43 +627,82 @@ function fillShelves(){
   requestAnimationFrame(() => Object.values(spines).forEach(el => el.querySelectorAll(".txt").forEach(t => {
     for (let k = 0; k < 30 && t.scrollHeight > t.clientHeight + 1; k++) {
       const cs = getComputedStyle(el);
-      el.style.setProperty("--tfs", parseFloat(cs.getPropertyValue("--tfs")) * .93 + "px");
-      el.style.setProperty("--afs", Math.max(5, parseFloat(cs.getPropertyValue("--afs")) * .95) + "px");
+      // the author gives way before the title does; a box without the title never shrinks it
+      if (t.querySelector(".ti")) el.style.setProperty("--tfs", parseFloat(cs.getPropertyValue("--tfs")) * .965 + "px");
+      if (t.querySelector(".au")) el.style.setProperty("--afs", Math.max(5, parseFloat(cs.getPropertyValue("--afs")) * .94) + "px");
     }
   })));
 }
 
 /* ---------- scene pieces ---------- */
-const room = document.querySelector(".room");
-const lampText = () => room.classList.contains("dark") ? "Pull for light" : "Pull for moonlight";
+const room = document.querySelector(".room"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+/* the window follows the visitor's clock and calendar (northern seasons).
+   Preview any moment with e.g. ?month=10&hour=18 on the address */
+const ask = new URLSearchParams(location.search);
+function now(){
+  const d = new Date(), pick = (k, lo, hi, real) => { const v = parseInt(ask.get(k), 10); return v >= lo && v <= hi ? v : real; };
+  const month = pick("month", 1, 12, d.getMonth() + 1), hour = pick("hour", 0, 23, d.getHours());
+  const season = ["winter","spring","summer","autumn"][Math.floor(month % 12 / 3)];
+  const [rise, set] = {winter:[7,17], spring:[6,19], summer:[5,20], autumn:[7,18]}[season];
+  const time = hour === rise || hour === rise - 1 ? "dawn" : hour === set || hour === set - 1 ? "sunset" : hour > rise && hour < set ? "day" : "night";
+  return {month, season, time};
+}
+let E = now();
+const lampText = () => room.classList.contains("dark") ? "Pull for light" : "Pull for " + {night:"moonlight", day:"daylight", dawn:"dawn light", sunset:"sunset"}[E.time].replace("daylight", E.season === "winter" ? "snowlight" : "daylight");
 let rs = 5; const rand = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 function drawScene(){
-  // bare tree + snow outside the window
+  // the view: sky, tree and whatever is in the air this season
   const glass = document.getElementById("glass");
-  let paths = "";
+  const snowDay = E.season === "winter" && E.time === "day";
+  let paths = "", capped = ""; const tips = [];
   const branch = (x, y, len, ang, w, d) => {
     const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
     paths += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q ${((x+x2)/2 + (rand()-.5)*10).toFixed(1)} ${((y+y2)/2).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(1)}"/>`;
+    if (snowDay) capped += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${Math.max(1, w * .42).toFixed(1)}"/>`;
+    if (d <= 2) tips.push([x2, y2]);
     if (d <= 0 || len < 8) return;
     const n = 2 + (rand() > .6 ? 1 : 0);
     for (let i = 0; i < n; i++) branch(x2, y2, len * (.62 + rand() * .18), ang + (rand() - .5) * 1.25, w * .62, d - 1);
   };
   branch(250, 560, 150, -Math.PI / 2 - .12, 16, 6);
   branch(60, 560, 90, -Math.PI / 2 + .1, 8, 5);
-  glass.insertAdjacentHTML("beforeend", `<svg class="tree" viewBox="0 0 328 512" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#0a1f33" stroke-linecap="round" opacity=".9">${paths}</g></svg>`);
-  let flakes = "";
-  for (let i = 0; i < 70; i++) { const s = 1.5 + rand() * 2.5;
-    flakes += `<span class="flake" style="left:${(rand()*100).toFixed(1)}%;width:${s}px;height:${s}px;--dx:${((rand()-.5)*60).toFixed(0)}px;animation-duration:${(7 + rand()*9).toFixed(1)}s;animation-delay:-${(rand()*16).toFixed(1)}s"></span>`; }
-  glass.insertAdjacentHTML("beforeend", flakes);
+  const some = a => a[Math.floor(rand() * a.length)];
+  const leafy = {spring:["#f9cfdd","#f3aec8","#fde8ef"], summer:["#4f8f3f","#68a84c","#3c7636"], autumn:["#d9772b","#c2491f","#e8a838"]}[E.season];
+  const leaves = leafy ? tips.map(([x, y]) => `<circle cx="${(x + rand() * 10 - 5).toFixed(0)}" cy="${(y + rand() * 10 - 5).toFixed(0)}" r="${(3 + rand() * (E.season === "summer" ? 9 : 6)).toFixed(1)}" fill="${some(leafy)}" opacity=".85"/>`).join("") : "";
+  const snowman = `<g transform="translate(163 460) scale(.8)"><ellipse cx="2" cy="42" rx="30" ry="5" fill="#9fb4c6" opacity=".6"/><g fill="#fff" stroke="#b9cad8" stroke-width="1"><circle cy="24" r="19"/><circle cy="-3" r="13.5"/><circle cy="-23" r="10"/></g>
+    <path d="M-12 -4 L-29 -15 M-24 -12 l-2 -7 M12 -4 L29 -13 M24 -10 l4 -6" stroke="#5a4336" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M-10 -14 q10 6 20 0 v5 q-10 6 -20 0z M4 -10 l6 17 h-6 l-4 -15z" fill="#b3141c"/><path d="M-11 -31 h22 v3 h-22z M-7 -45 h14 v14 h-14z" fill="#2a2130"/><path d="M-7 -34 h14 v3 h-14z" fill="#c9a24a"/>
+    <g fill="#2a2130"><circle cx="-3.5" cy="-25" r="1.3"/><circle cx="3.5" cy="-25" r="1.3"/><circle cy="2" r="1.4"/><circle cy="13" r="1.5"/><circle cy="23" r="1.5"/></g><path d="M0 -22 l10 2.5 l-10 1.5z" fill="#e8812e"/></g>`;
+  const bark = {night:"#0a1f33", day:"#5a4336", dawn:"#33203a", sunset:"#2c1830"}[E.time];
+  if (E.time === "night") { let st = ""; for (let i = 0; i < 45; i++) st += `<circle cx="${(rand() * 100).toFixed(1)}%" cy="${(rand() * 100).toFixed(1)}%" r="${(.4 + rand() * .9).toFixed(1)}" fill="#e8f2ff" opacity="${(.3 + rand() * .6).toFixed(2)}"/>`;
+    glass.insertAdjacentHTML("afterbegin", `<svg class="stars">${st}</svg>`); }
+  glass.insertAdjacentHTML("beforeend", `<svg class="tree" viewBox="0 0 328 512" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="${bark}" stroke-linecap="round" opacity=".9">${paths}</g><g fill="none" stroke="#fff" stroke-linecap="round" transform="translate(-1.5 -2.5)">${capped}</g><g class="leaves">${leaves}</g>${snowDay ? snowman : ""}</svg>`);
+  let air = "";
+  const drift = () => `left:${(rand() * 100).toFixed(1)}%;--dx:${((rand() - .5) * 60).toFixed(0)}px;animation-delay:-${(rand() * 16).toFixed(1)}s;`;
+  if (E.season === "summer") for (let i = 0; i < 26; i++) air += `<span class="firefly" style="${drift()}top:${(45 + rand() * 48).toFixed(0)}%;animation-duration:${(5 + rand() * 6).toFixed(1)}s"></span>`;
+  else for (let i = 0; i < (snowDay ? 150 : E.season === "winter" ? 70 : 24); i++) {
+    const w = E.season === "winter" ? (snowDay ? 2 + rand() * rand() * 7 : 1.5 + rand() * 2.5) : 5 + rand() * 4, kind = {winter:"", spring:"petal", autumn:"leaf"}[E.season];
+    air += `<span class="flake ${kind}" style="${drift()}width:${w.toFixed(1)}px;height:${w.toFixed(1)}px;${leafy ? `background:${some(leafy)};` : ""}animation-duration:${(7 + rand() * 9).toFixed(1)}s"></span>`;
+  }
+  glass.insertAdjacentHTML("beforeend", air);
+  if (snowDay) {   // snow settled along the window bars and the sill
+    const gw = G.winW - 48, gh = G.sillTop - G.winTop - 30; let caps = "";
+    for (let r = G.tall ? 2 : 1; r <= 4; r += G.tall ? 2 : 1) for (let c = 0; c < 3; c++) {
+      const x0 = c * gw / 3 + (c ? 5 : 0), x1 = (c + 1) * gw / 3 - (c < 2 ? 5 : 0), y = r * gh / 4 - (r < 4 ? 4 : -1), h = (r < 4 ? 7 : 17) + rand() * 5, m = x0 + (x1 - x0) * (.3 + rand() * .4);
+      caps += `<path d="M${x0} ${y} V${y - h} Q${(x0 + m) / 2} ${y - h * .9} ${m} ${y - h * .45} T${x1} ${y - h * .8} V${y}z" fill="#fff"/>`;
+    }
+    glass.insertAdjacentHTML("beforeend", `<svg class="caps" width="${gw}" height="${gh}">${caps}</svg>`);
+  }
+  const decor = document.getElementById("decor");
 
-  // garland along the window's arch
+  // December only: garland along the window's arch, and a wreath
+  if (E.month === 12) {
   const W = G.winW, gx = 20, spring = 30 + ARCH, d = `M${gx - 2} ${spring + 70} Q ${gx + 3} ${spring + 30} ${gx} ${spring} A ${W / 2 - gx} ${ARCH + 4} 0 0 1 ${W - gx} ${spring} Q ${W - gx - 3} ${spring + 30} ${W - gx + 2} ${spring + 70}`;
   let g = `<svg class="window-garland" style="left:${G.winL}px;top:${G.winTop}px" width="${W}" height="${spring + 80}" viewBox="0 0 ${W} ${spring + 80}"><defs>
     <filter id="pine" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
     <filter id="bloom" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>
     <path id="gp" d="${d}" fill="none" stroke="#123a22" stroke-width="20" stroke-linecap="round" filter="url(#pine)"/>
     <path d="${d}" fill="none" stroke="#2a6a3e" stroke-width="10" stroke-linecap="round" filter="url(#pine)" stroke-dasharray="3 3"/></svg>`;
-  const decor = document.getElementById("decor");
   decor.insertAdjacentHTML("beforeend", g);
   const p = decor.querySelector("#gp"), L = p.getTotalLength(); let lights = "";
   for (let s = 10; s < L - 6; s += 20) { const pt = p.getPointAtLength(s), dy = (rand() - .5) * 8;
@@ -561,11 +710,13 @@ function drawScene(){
   decor.querySelector(".window-garland").insertAdjacentHTML("beforeend", lights);
 
   // wreath on the window
-  decor.insertAdjacentHTML("beforeend", `<div class="deco wreath" style="left:${G.SW/2 - 45}px;top:${G.winTop + 150}px"><svg width="90" height="100" viewBox="0 0 90 100">
+  decor.insertAdjacentHTML("beforeend", `<div class="deco wreath" style="left:${G.SW/2 - 45}px;top:${G.winTop + (G.tall ? 42 : 150)}px"><svg width="90" height="100" viewBox="0 0 90 100">
     <circle cx="45" cy="45" r="30" fill="none" stroke="#123a22" stroke-width="18" filter="url(#pine)"/>
     <circle cx="45" cy="45" r="30" fill="none" stroke="#2a6a3e" stroke-width="9" stroke-dasharray="3 4" filter="url(#pine)"/>
     ${[0,1,2,3,4,5,6,7].map(i => { const a = i * Math.PI / 4 + .3; return `<circle cx="${45 + 30*Math.cos(a)}" cy="${45 + 30*Math.sin(a)}" r="3.2" fill="#c41e26"/>`; }).join("")}
     <path d="M45 74 l-16 -10 l2 16 z M45 74 l16 -10 l-2 16 z" fill="#b3141c"/><path d="M42 76 l-8 20 M48 76 l8 20" stroke="#b3141c" stroke-width="5"/><circle cx="45" cy="74" r="5" fill="#d0262f"/></svg></div>`);
+
+  }
 
   // table lamp on the sill: click it to switch the room to moonlight
   decor.insertAdjacentHTML("beforeend", `<button class="lamp" type="button" aria-label="Lamp" aria-pressed="${!room.classList.contains("dark")}" style="left:${G.winL + 40}px;top:${G.sillTop - 109}px"><span class="lamptag" aria-hidden="true">${lampText()}</span><svg width="96" height="112" viewBox="0 0 70 82">
@@ -575,29 +726,86 @@ function drawScene(){
     <path class="shade" d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/>
     <ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></button>`);
 
-  // step ladder leaning on the right bookcase, below the top shelf so it never hides a book
-  const LT = Math.round(TOP + G.bayH + BOARD + 40), LH = FLOOR - LT;
-  let rungs = ""; for (let y = 40; y < LH - 20; y += 58) rungs += `<rect x="10" y="${y}" width="56" height="7" rx="2" fill="#7a4a2c"/>`;
-  decor.insertAdjacentHTML("beforeend", `<div class="deco ladder" style="left:${G.SW - 104}px;top:${LT}px;transform:rotate(-3deg);transform-origin:bottom center"><svg width="76" height="${LH}" viewBox="0 0 76 ${LH}">
-    <rect x="2" y="0" width="10" height="${LH}" rx="3" fill="#8a5634"/><rect x="64" y="0" width="10" height="${LH}" rx="3" fill="#6e4128"/>${rungs}
-    <path d="M2 4 q -8 -2 -4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/><path d="M74 4 q 8 -2 4 -10" stroke="#2b2b2b" stroke-width="4" fill="none"/>
-    <circle cx="7" cy="${LH - 6}" r="6" fill="#2b2b2b"/><circle cx="69" cy="${LH - 6}" r="6" fill="#2b2b2b"/></svg></div>`);
+  if (G.tall) return;   // no room for the ladder on a phone
+
+  // library ladder on a brass rail, hung under the top shelf
+  const R = G.sides[1], RY = TOP + PAD + G.bayH + BOARD + 5, LH = FLOOR + 10 - RY;
+  const brackets = [.04, .35, .65, .96].map(f => `<rect x="${(f * (R.w - 20) - 4).toFixed(0)}" y="-5" width="8" height="13" rx="2" fill="url(#brass)"/>`).join("");
+  decor.insertAdjacentHTML("beforeend", `<div class="deco rail" style="left:${R.x + 10}px;top:${RY}px"><svg width="${R.w - 20}" height="12"><defs><linearGradient id="brass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a87a2a"/><stop offset=".3" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#c9963a"/><stop offset="1" stop-color="#6e4c14"/></linearGradient></defs>
+    ${brackets}<rect y="1" width="${R.w - 20}" height="6" rx="3" fill="url(#brass)"/></svg></div>`);
+  let rungs = ""; for (let y = 44; y < LH - 30; y += 52) { const o = 12 - 12 * y / LH;
+    rungs += `<rect x="${o + 7}" y="${y + 6}" width="${70 - 2 * o}" height="5" fill="#000" opacity=".3"/><rect x="${o + 7}" y="${y}" width="${70 - 2 * o}" height="8" rx="1.5" fill="url(#rung)"/>`; }
+  const wheel = x => `<g class="wheel" style="transform-box:fill-box;transform-origin:center"><circle cx="${x}" cy="${LH - 8}" r="8" fill="#2a1c1a"/><circle cx="${x}" cy="${LH - 8}" r="5" fill="url(#brass)"/><path d="M${x - 5} ${LH - 8} h10 M${x} ${LH - 13} v10" stroke="#5c3f10" stroke-width="1.4"/></g>`;
+  decor.insertAdjacentHTML("beforeend", `<div class="deco ladder" style="left:0;top:${RY}px"><svg width="84" height="${LH}" viewBox="0 0 84 ${LH}"><defs>
+    <linearGradient id="stile" x1="0" x2="1"><stop offset="0" stop-color="#5a3019"/><stop offset=".35" stop-color="#b87a48"/><stop offset=".6" stop-color="#8f5730"/><stop offset="1" stop-color="#4a2512"/></linearGradient>
+    <linearGradient id="rung" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d09a62"/><stop offset=".4" stop-color="#96603a"/><stop offset="1" stop-color="#55301a"/></linearGradient></defs>
+    <ellipse cx="42" cy="${LH}" rx="50" ry="5" fill="#000" opacity=".4"/>${rungs}
+    <path d="M12 6 h9 L10 ${LH - 8} h-10 z" fill="url(#stile)"/><path d="M63 6 h9 L84 ${LH - 8} h-10 z" fill="url(#stile)"/>
+    <path d="M12 14 v-10 q0 -8 6 -8 q5 0 5 6 M72 14 v-10 q0 -8 -6 -8 q-5 0 -5 6" stroke="url(#brass)" stroke-width="4" fill="none" stroke-linecap="round"/>${wheel(6)}${wheel(78)}</svg></div>`);
+}
+
+function rollLadder(x, jump){
+  if (G.tall) return;
+  const el = document.querySelector(".ladder"), to = Math.round(Math.max(G.ladMin, Math.min(G.ladMax, x)));
+  const by = to - (G.ladX ?? to); G.ladX = to;
+  if (jump) { el.style.transition = "none"; el.style.transform = `translateX(${to}px)`; el.offsetWidth; el.style.transition = ""; return; }
+  el.style.transform = `translateX(${to}px)`;
+  if (by && !calm.matches) el.querySelectorAll(".wheel").forEach(w => w.animate([{transform:"rotate(0)"}, {transform:`rotate(${by / 8}rad)`}], {duration:1100, easing:"cubic-bezier(.45,.05,.25,1)"}));
 }
 
 function render(){
-  const s = Math.min(1, innerWidth / 1200);
+  E = now(); room.dataset.time = E.time;
+  G.tall = isPhone(); room.classList.toggle("tall", G.tall);
+  document.querySelector("header").style.setProperty("--signH", document.querySelector(".sign").offsetHeight + 7 + "px");
+  if (G.tall) { ROWS = YEARS.length + 1; TOP = 282; ARCH = 110; FLOOR = TOP + PAD + ROWS * 271 + PLINTH; }
+  else { ROWS = 3; TOP = 0; ARCH = 170; FLOOR = 850; }
+  const s = Math.min(1, innerWidth / (G.tall ? 430 : 1200)), H = FLOOR + 120;
   G.SW = innerWidth / s;
   const stage = document.getElementById("stage");
-  stage.style.setProperty("--s", s); stage.style.width = G.SW + "px";
-  document.getElementById("stageWrap").style.height = 970 * s + "px";
+  stage.style.setProperty("--s", s); stage.style.width = G.SW + "px"; stage.style.height = H + "px";
+  stage.style.setProperty("--beamY", (G.tall ? 150 : 340) + "px"); stage.style.setProperty("--poolY", FLOOR + 55 + "px");
+  document.getElementById("stageWrap").style.height = H * s + "px";
   buildWall();
+  Object.assign(document.getElementById("glass").dataset, {time:E.time, season:E.season});
   document.getElementById("glass").innerHTML = `<div class="moon"></div><div class="ground"></div>`;
   document.getElementById("decor").innerHTML = "";
   rs = 5; drawScene(); fillShelves();
 }
 render();
 document.fonts && document.fonts.ready.then(render);
-addEventListener("resize", () => { clearTimeout(window._r); window._r = setTimeout(render, 150); });
+let drawnAt = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === drawnAt) return;
+  drawnAt = innerWidth; clearTimeout(window._r); window._r = setTimeout(render, 150); });
+
+setInterval(() => { const n = now(); if (n.time !== E.time || n.month !== E.month) render(); }, 60000);
+
+/* ---------- depth: distant things follow you, near things slide the other way ---------- */
+const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".ladder", -5], [".rug", -5]];
+const eye = {x:0, y:0, tx:0, ty:0, raf:0};
+function look(){
+  eye.x += (eye.tx - eye.x) * .09; eye.y += (eye.ty - eye.y) * .09;
+  for (const [q, k] of LAYERS) { const el = document.querySelector(q); if (el) el.style.translate = `${(eye.x * k).toFixed(2)}px ${(eye.y * k * .4).toFixed(2)}px`; }
+  eye.raf = Math.abs(eye.tx - eye.x) + Math.abs(eye.ty - eye.y) > .004 ? requestAnimationFrame(look) : 0;
+}
+addEventListener("mousemove", e => {
+  if (calm.matches || active) return;
+  eye.tx = e.clientX / innerWidth * 2 - 1; eye.ty = e.clientY / innerHeight * 2 - 1;
+  if (!eye.raf) eye.raf = requestAnimationFrame(look);
+});
+
+/* ---------- the next read ---------- */
+const card = document.getElementById("nextcard");
+document.addEventListener("click", e => {
+  const slot = e.target.closest(".nextslot");
+  if (!slot || card.classList.contains("on")) { if (!e.target.closest(".nextcard")) card.classList.remove("on"); return; }
+  card.innerHTML = `<b>${NEXT_UP.length > 1 ? "The contenders" : "What’s next?"}</b>` + (NEXT_UP.length ? NEXT_UP.map(b => `<p><i>${b.t}</i><br>${b.a}</p>`).join("") : "<p>This spot is saved for our next read. We haven’t picked it yet!</p>");
+  const r = slot.getBoundingClientRect();
+  card.style.left = Math.max(12, Math.min(innerWidth - 252, r.left + r.width / 2 - 120)) + "px"; card.style.top = Math.min(innerHeight - 170, r.bottom + 14) + "px";
+  card.classList.add("on");
+});
+addEventListener("scroll", () => card.classList.remove("on"), {passive:true});
+addEventListener("keydown", e => { if (e.key === "Escape") card.classList.remove("on"); });
 
 /* ---------- lamp switch ---------- */
 document.getElementById("decor").addEventListener("click", e => {
@@ -614,29 +822,42 @@ const tip = document.getElementById("tip");
 document.getElementById("stage").addEventListener("mouseover", e => {
   const sp = e.target.closest(".spine"); if (!sp) return;
   const b = LIB[sp.dataset.n], r = sp.getBoundingClientRect();
+  clearTimeout(window._l);   // the ladder rolls over once you settle on a book
+  const st = document.getElementById("stage").getBoundingClientRect();
+  window._l = setTimeout(() => rollLadder((r.left + r.width / 2 - st.left) / (st.width / G.SW) - 42), 220);
   tip.innerHTML = `<b>${b.t}</b>${b.a} · ${yearOf[sp.dataset.n]}`;
   tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = r.top - 10 + "px"; tip.classList.add("on");
 });
 document.getElementById("stage").addEventListener("mouseout", e => { if (e.target.closest(".spine")) tip.classList.remove("on"); });
 
 /* ---------- filters (the club's own tags) ---------- */
-const fEl = document.getElementById("filters");
+const fEl = document.getElementById("filters"), sub = document.getElementById("sub"), tagline = sub.textContent;
 const counts = {}; Object.values(LIB).forEach(b => b.tags.forEach(t => { if (t !== "Fiction" && t !== "Nonfiction") counts[t] = (counts[t]||0) + 1; }));
 const chips = ["All", "📖 Reading now", "Fiction", "Nonfiction", "👍 Favourites", ...Object.keys(counts).filter(t => counts[t] > 1).sort()];
 chips.forEach(g => {
   const c = document.createElement("button"); c.className = "chip" + (g==="All"?" on":""); c.textContent = g;
   c.onclick = () => {
     fEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    let found = 0; const all = g === "All";
     for (const [n, el] of Object.entries(spines)) { const b = LIB[n];
-      const hit = g === "All" || (g === "Fiction" || g === "Nonfiction" ? kind(b) === g : g.includes("Favourites") ? b.fav : g.includes("Reading now") ? b.current : b.tags.includes(g));
-      el.classList.toggle("dim", !hit); }
+      const hit = g === "All" || !!(g === "Fiction" || g === "Nonfiction" ? kind(b) === g : g.includes("Favourites") ? b.fav : g.includes("Reading now") ? b.current : b.tags.includes(g));
+      el.classList.toggle("dim", !hit); el.classList.toggle("hit", hit && !all);
+      el.style.transitionDelay = hit && !all ? found * 45 + "ms" : ""; if (hit) found++; }
+    setTimeout(() => Object.values(spines).forEach(el => el.style.transitionDelay = ""), 45 * found + 300);
+    room.classList.toggle("filtering", !all);
+    if (isPhone()) fEl.scrollLeft = c.offsetLeft - (fEl.clientWidth - c.offsetWidth) / 2;
+    if (isPhone() && !all) {   // bring the first match into view if they're all off screen
+      const hits = [...document.querySelectorAll("#cases .spine.hit")].map(el => el.getBoundingClientRect()), rail = fEl.offsetHeight;
+      if (hits.length && !hits.some(r => r.top > rail && r.bottom < innerHeight)) scrollBy({top:Math.min(...hits.map(r => r.top)) - rail - 60, behavior:calm.matches ? "auto" : "smooth"});
+    }
+    sub.textContent = all ? tagline : `${g} · ${found} ${found === 1 ? "book" : "books"}`;
   };
   fEl.appendChild(c);
 });
 
 /* ---------- open a book ---------- */
 const ov = document.getElementById("overlay"), bookEl = document.getElementById("book"), page = document.getElementById("page"), front = document.getElementById("front");
-const flySpine = document.getElementById("flySpine"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const flySpine = document.getElementById("flySpine");
 let active = null;   // {spine, anim, phase: "out" | "open" | "back"}
 /* keyframes from the spine's exact spot on the shelf to the middle of the screen: slide out, then turn to the cover */
 function flight(spine){
@@ -650,8 +871,8 @@ function flight(spine){
   const at = (x, y, z, a, s, sx = s) => `translate3d(${x}px,${y}px,${z}px) rotateY(${a}deg) scale3d(${sx},${s},${s})`;
   return [
     // starts flat as a spine, so its sides only appear as it slides out
-    {transform:at(x, y, 0, 90, s, .001), easing:"cubic-bezier(.3,0,.3,1)"},
-    {transform:at(x * near, y * near, z + 260, 90, s), offset:.3, easing:"cubic-bezier(.45,0,.15,1)"},
+    {transform:at(x, y, 0, 90, s, .001), easing:"cubic-bezier(.4,0,.75,.75)"},
+    {transform:at(x * near, y * near, z + 260, 90, s), offset:.3, easing:"cubic-bezier(.3,.2,.15,1)"},
     {transform:at(0, 0, 0, 0, 1)}];
 }
 const FLY = () => calm.matches ? 0 : 1250;
@@ -659,7 +880,7 @@ function openBook(n, spine){
   if (active) return;
   tip.classList.remove("on");
   const b = LIB[n], [w, h, d] = b.dims;
-  const k = Math.min(innerHeight * 0.8 / 9.5, innerWidth * 0.46 / 6.4, 58);
+  const k = isPhone() ? Math.min(innerHeight * .74 / h, innerWidth * .86 / w) : Math.min(innerHeight * 0.8 / 9.5, innerWidth * 0.46 / 6.4, 58);
   bookEl.style.setProperty("--bw", w * k + "px"); bookEl.style.setProperty("--bh", h * k + "px");
   const copy = document.createElement("div");
   copy.className = "spine" + (b.hc ? " hc" : ""); copy.style.cssText = spine.style.cssText; copy.innerHTML = spine.innerHTML;
@@ -688,6 +909,7 @@ function openBook(n, spine){
   me.anim.onfinish = () => {
     if (me.phase === "back") return shelve(me);   // closed again mid-flight
     me.phase = "open"; me.anim.cancel(); ov.classList.remove("fly"); ov.classList.add("open");
+    bookEl.animate([{transform:"translateX(0)"}, {transform:`translateX(${isPhone() ? 0 : bookEl.offsetWidth / 2}px)`}], {duration:calm.matches ? 0 : 1000, easing:"cubic-bezier(.6,.05,.25,1)"});
   };
 }
 function shelve(me){
