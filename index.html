@@ -11,7 +11,7 @@
     --ink:#2a211b; --muted:#6f6257; --paper:#fbf7ef; --cream:#f3e9d6;
     --grain-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.09 0.003' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.05 0 0 0 0 0.08 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     --grain-h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.09' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.05 0 0 0 0 0.08 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-    --wood:#6a3f3c; --wood-l:#86514a; --wood-d:#3f2430;
+    --wood:#2a3b58; --wood-l:#354a6d; --wood-d:#1b2840;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -20,19 +20,19 @@
   .room{position:relative; background:#170d18}
   /* the title is the top compartment of the bookcase; the categories are brass plates on the rail below it */
   header{position:relative; z-index:2; padding:10px 10px 0; text-align:center;
-    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d)); transition:box-shadow .8s}
+    background:linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d)); transition:box-shadow .8s}
   .sign{position:relative; padding:30px 20px 24px;
-    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,#1e1220,#2c1a2a 20%,#2c1a2a 80%,#1e1220);
+    background:linear-gradient(90deg,#121c30,#1a2740 20%,#1a2740 80%,#121c30);
     box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6); transition:box-shadow .8s}
   .sign::before{content:""; position:absolute; inset:0; pointer-events:none; transition:opacity .8s;
     background:linear-gradient(180deg, #ffe2a6 0 2px, rgba(255,205,125,.55) 3px, transparent 16px),
       radial-gradient(ellipse 60% 120% at 50% 0, rgba(255,186,96,.55), rgba(255,160,80,.2) 50%, transparent 100%)}
-  header h1{position:relative; font-family:Fraunces,serif; font-weight:800; font-size:clamp(28px,4.2vw,54px); line-height:1.1; margin:0; letter-spacing:-.01em;
+  header h1{position:relative; font-family:"Great Vibes",cursive; font-weight:400; font-size:clamp(36px,5.4vw,72px); line-height:1.1; margin:0; padding:.06em .2em; word-spacing:.1em; -webkit-text-stroke:.012em currentColor;
     color:#f3d48c; text-shadow:0 -1px 0 rgba(60,25,10,.8), 0 1px 0 #fff0c4, 0 3px 3px rgba(0,0,0,.6), 0 8px 18px rgba(0,0,0,.45); transition:color .8s}
   header p{position:relative; margin:8px 0 0; font-family:Fraunces,serif; font-style:italic; color:#ecd9bd; font-size:16px}
   .filters{position:relative; display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:0 -10px; padding:11px 16px 12px;
-    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#a8695c 0 2px,#86514a 4px,#6a3f3c 70%,#4a2a32); box-shadow:0 6px 12px rgba(0,0,0,.5); transition:box-shadow .8s}
-  .chip{border:1px solid rgba(226,184,98,.5); background:rgba(30,16,28,.72); color:#f0d9a6; padding:5px 9px; border-radius:3px; font:700 10.5px Cinzel,serif; letter-spacing:.03em; white-space:nowrap; cursor:pointer; transition:.15s;
+    background:linear-gradient(180deg,#5b7299 0 2px,#354a6d 4px,#2a3b58 70%,#1a2740); box-shadow:0 6px 12px rgba(0,0,0,.5); transition:box-shadow .8s}
+  .chip{border:1px solid rgba(226,184,98,.5); background:rgba(12,20,36,.7); color:#f0d9a6; padding:5px 9px; border-radius:3px; font:700 10.5px Cinzel,serif; letter-spacing:.03em; white-space:nowrap; cursor:pointer; transition:.15s;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,180,.18)}
   @media (min-width:700px) and (max-width:1419px){.filters{padding-left:14vw; padding-right:14vw}}   /* two even rows instead of one stray plate */
   .chip:hover{border-color:#f0cf7c; color:#ffefc6}
@@ -42,14 +42,14 @@
   /* ================= STAGE (drawn 970 tall, scaled to fit) ================= */
   .stage-wrap{position:relative; width:100%; overflow:hidden}
   .stage{position:absolute; left:0; top:0; width:1400px; height:970px; transform-origin:top left; transform:scale(var(--s,1))}
-  .floor{position:absolute; left:0; right:0; bottom:0; height:122px; overflow:hidden; background:linear-gradient(180deg,#4a2b36,#2e1a26 60%,#170d18)}
+  .floor{position:absolute; left:0; right:0; bottom:0; height:122px; overflow:hidden; background:linear-gradient(180deg,#6b4a33,#3a261b 60%,#170d18)}
   .floor svg,.rug svg{display:block; position:absolute; left:0; top:0}
   .floor::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.6), transparent 40px, transparent 62%, #170d18)}
   .rug{position:absolute; left:0; right:0; bottom:0; height:122px}
 
   /* window: built into the bookcase, same wood, arched */
   .window{position:absolute;
-    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
+    background:linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
   .glass,.mullions,.drapes{position:absolute; inset:30px 24px 0; border-radius:50% 50% 0 0 / var(--arch) var(--arch) 0 0}
   .glass{overflow:hidden; background:linear-gradient(180deg,#0b2240 0%,#12406a 45%,#1d6a8a 80%,#2a8aa0 100%)}
   .glass[data-time=dawn]{background:linear-gradient(180deg,#3b4a86,#a5739f 42%,#f0a88c 72%,#ffe0b0)}
@@ -81,15 +81,15 @@
   @keyframes firefly{0%,100%{transform:none; opacity:0}25%{opacity:1}50%{transform:translate(var(--dx),-30px); opacity:.15}75%{opacity:1; transform:translate(calc(var(--dx) * .4),-55px)}}
   .flake{position:absolute; top:-10px; border-radius:50%; background:#fff; opacity:.9; animation:fall linear infinite}
   @keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--dx,20px),560px)}}
-  .mullions{pointer-events:none; box-shadow:0 0 0 7px #8f5a50, 0 0 0 9px #3f2430, 0 4px 14px 8px rgba(0,0,0,.45), inset 0 8px 16px rgba(0,0,0,.45);
+  .mullions{pointer-events:none; box-shadow:0 0 0 7px #354a6d, 0 0 0 9px #1b2840, 0 4px 14px 8px rgba(0,0,0,.45), inset 0 8px 16px rgba(0,0,0,.45);
     background:
-      linear-gradient(90deg, transparent calc(33.33% - 5px), #744640 calc(33.33% - 5px) calc(33.33% + 5px), transparent calc(33.33% + 5px) calc(66.66% - 5px), #744640 calc(66.66% - 5px) calc(66.66% + 5px), transparent calc(66.66% + 5px)),
-      linear-gradient(180deg, transparent calc(25% - 5px), #744640 calc(25% - 5px) calc(25% + 5px), transparent calc(25% + 5px) calc(50% - 5px), #744640 calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px) calc(75% - 5px), #744640 calc(75% - 5px) calc(75% + 5px), transparent calc(75% + 5px))}
+      linear-gradient(90deg, transparent calc(33.33% - 5px), #33486a calc(33.33% - 5px) calc(33.33% + 5px), transparent calc(33.33% + 5px) calc(66.66% - 5px), #33486a calc(66.66% - 5px) calc(66.66% + 5px), transparent calc(66.66% + 5px)),
+      linear-gradient(180deg, transparent calc(25% - 5px), #33486a calc(25% - 5px) calc(25% + 5px), transparent calc(25% + 5px) calc(50% - 5px), #33486a calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px) calc(75% - 5px), #33486a calc(75% - 5px) calc(75% + 5px), transparent calc(75% + 5px))}
   .drapes{overflow:hidden; pointer-events:none; transition:filter .8s}
   .drapes svg{position:absolute; inset:0; width:100%; height:100%}
   .dark .drapes{filter:brightness(.5) saturate(.85)}
   .glass::after{content:""; position:absolute; inset:0; background:linear-gradient(120deg, rgba(255,255,255,.08), transparent 30%, transparent 70%, rgba(255,255,255,.05))}
-  .sill{position:absolute; left:500px; top:636px; width:400px; height:18px; background:linear-gradient(180deg,#86514a,#5c3540); border-radius:2px; box-shadow:0 8px 12px rgba(0,0,0,.4)}
+  .sill{position:absolute; left:500px; top:636px; width:400px; height:18px; background:linear-gradient(180deg,#354a6d,#1b2840); border-radius:2px; box-shadow:0 8px 12px rgba(0,0,0,.4)}
   .window-garland{position:absolute; pointer-events:none; overflow:visible}
   .light{animation:twinkle 2.4s infinite ease-in-out}
   @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.4}}
@@ -98,7 +98,7 @@
   .deco{position:absolute; pointer-events:none}
   .deco svg{display:block; overflow:visible}
   /* hearth */
-  .hearth{position:absolute; z-index:3; pointer-events:none; background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
+  .hearth{position:absolute; z-index:3; pointer-events:none; background:linear-gradient(90deg,var(--wood-d),var(--wood) 8%,var(--wood-l) 50%,var(--wood) 92%,var(--wood-d)); transition:box-shadow .8s}
   .hearth svg,.hearth canvas{position:absolute; left:0; top:0; overflow:visible}
   .hearth .stone{transition:filter .8s}
   .hearth .ember{animation:ember 3s ease-in-out infinite}
@@ -201,18 +201,18 @@
   /* ================= BOOKCASES ================= */
   .case-wrap{position:absolute}
   .crown{height:24px; margin:0 -8px; position:relative; z-index:2;
-    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#9a5e54 0,#7a4844 35%,#5a3238 36%,#7a4844 60%,#4a2a32 100%);
+    background:linear-gradient(180deg,#354a6d 0,#2a3b58 35%,#1b2840 36%,#2a3b58 60%,#1a2740 100%);
     border-radius:2px 2px 0 0; box-shadow:0 8px 12px rgba(0,0,0,.45)}
   .plinth{height:26px; margin:0; position:relative; z-index:2;
-    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#7a4844,#5a3238 25%,#4a2a32 70%,#2e1a22);
+    background:linear-gradient(180deg,#2a3b58,#1b2840 25%,#1a2740 70%,#0c1424);
     box-shadow:0 12px 14px rgba(0,0,0,.55)}
   .case{position:relative; padding:10px 10px 0; display:grid; column-gap:10px;
-    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d));
+    background:linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d));
     box-shadow:0 30px 50px -10px rgba(0,0,0,.6)}
   .bay{display:flex; flex-direction:column}
   .shelfrow{display:flex; column-gap:10px}
   .back{position:relative; display:flex; align-items:flex-end; gap:1px; padding:12px 8px 0;
-    background:var(--grain-v) 0 0/300px 600px, linear-gradient(90deg,#1e1220,#2c1a2a 20%,#2c1a2a 80%,#1e1220);
+    background:linear-gradient(90deg,#121c30,#1a2740 20%,#1a2740 80%,#121c30);
     box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6)}
   /* light strip under the board above: bright over books, barely on over empty shelves */
   .back::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.3; transition:opacity .8s;
@@ -221,7 +221,7 @@
   .back.lit::before{opacity:1}
   .back::after{content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:linear-gradient(0deg,rgba(0,0,0,.55),transparent); pointer-events:none}
   .board{position:relative; height:16px; margin:0 -10px; z-index:2;
-    background:var(--grain-h) 0 0/600px 300px, linear-gradient(180deg,#a8695c 0 2px,#86514a 3px,#6a3f3c 60%,#4a2a32)}
+    background:linear-gradient(180deg,#5b7299 0 2px,#354a6d 3px,#2a3b58 60%,#1a2740)}
   .plate{position:absolute; left:50%; top:2px; transform:translateX(-50%); padding:0 10px; line-height:11px; white-space:nowrap;
     background:linear-gradient(180deg,#f5dc93,#c9a24a 45%,#a07a2a 55%,#d8b562); border-radius:2px;
     box-shadow:0 1px 2px rgba(0,0,0,.6); font:700 8.5px Cinzel,serif; letter-spacing:.18em; color:#4a330b}
@@ -363,7 +363,7 @@
   @media (min-width:700px) and (max-height:1050px){
     header{padding-top:7px}
     .sign{padding:13px 20px 10px}
-    header h1{font-size:clamp(26px,3vw,38px)}
+    header h1{font-size:clamp(38px,3.9vw,54px); line-height:1; margin:-5px 0 4px}
     header p{font-size:14px; margin-top:2px}
     .filters{padding-top:7px; padding-bottom:8px; gap:6px}
     .chip{padding:4px 8px}
@@ -372,12 +372,12 @@
   @media (max-width:699px){
     header{padding:6px 6px 0}
     .sign{padding:15px 8px 11px}
-    header h1{font-size:min(7.1vw,44px); white-space:nowrap}
+    header h1{font-size:min(8.3vw,56px); white-space:nowrap; padding-left:0; padding-right:0}
     header p{font-size:12.5px; line-height:1.35; margin-top:4px; min-height:2.7em; text-wrap:balance}
     .filters{flex-wrap:nowrap; justify-content:flex-start; margin:0 -6px; padding:7px 34px 8px 14px; gap:6px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain}
     .filters::-webkit-scrollbar{display:none}
     .chip{flex:none; padding:9px 10px}
-    header::after{content:""; position:absolute; right:0; bottom:0; width:36px; height:46px; pointer-events:none; background:linear-gradient(90deg,transparent,#5a3238)}   /* hints that the row swipes */
+    header::after{content:""; position:absolute; right:0; bottom:0; width:36px; height:46px; pointer-events:none; background:linear-gradient(90deg,transparent,#1b2840)}   /* hints that the row swipes */
   }
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
@@ -541,7 +541,7 @@ const TOP = 0, FLOOR = 850, ARCH = 170, PLINTH = 26, BOARD = 16, PAD = 10, GAP =
 let G = {};
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
-  const SW = G.SW, winW = Math.round(Math.max(400, Math.min(620, 400 + (SW - 1500) * .4))), winL = Math.round(SW / 2 - winW / 2);
+  const SW = G.SW, winW = 400, winL = Math.round(SW / 2 - winW / 2);
   G.winL = winL; G.winW = winW; G.winTop = TOP;
   G.bayH = (FLOOR - TOP - PAD - PLINTH) / ROWS - BOARD;
   G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
@@ -569,7 +569,7 @@ function drawFloor(){
 
   // u runs -1..1 across the rug, v runs 0..1 from the hearth towards you; q keeps the borders even on a deep rug
   const y0 = deep ? 60 : 26, y1 = deep ? Math.min(H * .78, 480) : 112;
-  const half = deep ? Math.min(380, W * .46 / (1 + (spread - 1) * y1 / H)) : G.winW * .62, q = deep ? Math.min(1, .6 * half / (y1 - y0)) : 1;
+  const half = deep ? Math.min(380, W * .46 / (1 + (spread - 1) * y1 / H))  : Math.max(248, Math.min(350, 248 + (G.SW - 1500) * .2)), q = deep ? Math.min(1, .6 * half / (y1 - y0)) : 1;
   G.rugY = [y0, y1];
   const pt = (u, v) => { const y = y0 + (y1 - y0) * (v * .72 + v * v * .28); return `${(cx + u * half * (1 + (spread - 1) * y / H)).toFixed(1)} ${y.toFixed(1)}`; };
   const quad = (iu, iv, fill) => `<path d="M${pt(-1 + iu, iv * q)} L${pt(1 - iu, iv * q)} L${pt(1 - iu, 1 - iv * q)} L${pt(-1 + iu, 1 - iv * q)}z" fill="${fill}"/>`;
@@ -785,7 +785,7 @@ function drawScene(){
   if (E.month === 12) {
   const W = G.winW, gx = 20, spring = 30 + ARCH, d = `M${gx - 2} ${spring + 70} Q ${gx + 3} ${spring + 30} ${gx} ${spring} A ${W / 2 - gx} ${ARCH + 4} 0 0 1 ${W - gx} ${spring} Q ${W - gx - 3} ${spring + 30} ${W - gx + 2} ${spring + 70}`;
   let g = `<svg class="window-garland" style="left:${G.winL}px;top:${G.winTop}px" width="${W}" height="${spring + 80}" viewBox="0 0 ${W} ${spring + 80}"><defs>
-    <filter id="pine" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
+    <filter id="pine" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
     <filter id="bloom" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>
     <path id="gp" d="${d}" fill="none" stroke="#123a22" stroke-width="20" stroke-linecap="round" filter="url(#pine)"/>
     <path d="${d}" fill="none" stroke="#2a6a3e" stroke-width="10" stroke-linecap="round" filter="url(#pine)" stroke-dasharray="3 3"/></svg>`;
@@ -796,7 +796,7 @@ function drawScene(){
   decor.querySelector(".window-garland").insertAdjacentHTML("beforeend", lights);
 
   // wreath on the window
-  decor.insertAdjacentHTML("beforeend", `<div class="deco wreath" style="left:${G.SW/2 - 45}px;top:${G.winTop + 150}px"><svg width="90" height="100" viewBox="0 0 90 100">
+  decor.insertAdjacentHTML("beforeend", `<div class="deco wreath" style="left:${G.SW/2 - 45}px;top:${G.winTop + 150}px"><svg width="90" height="100" style="overflow:visible" viewBox="0 0 90 100">
     <circle cx="45" cy="45" r="30" fill="none" stroke="#123a22" stroke-width="18" filter="url(#pine)"/>
     <circle cx="45" cy="45" r="30" fill="none" stroke="#2a6a3e" stroke-width="9" stroke-dasharray="3 4" filter="url(#pine)"/>
     ${[0,1,2,3,4,5,6,7].map(i => { const a = i * Math.PI / 4 + .3; return `<circle cx="${45 + 30*Math.cos(a)}" cy="${45 + 30*Math.sin(a)}" r="3.2" fill="#c41e26"/>`; }).join("")}
@@ -843,8 +843,8 @@ function drawHearth(decor){
     <svg class="stone" width="${W}" height="${H}"><defs>
       <pattern id="brick" width="44" height="26" patternUnits="userSpaceOnUse"><rect width="44" height="26" fill="#2d171d"/><rect x="1" y="1" width="42" height="11" rx="1" fill="#7a4340"/><rect x="1" y="1" width="42" height="3" rx="1" fill="#96584e" opacity=".6"/><rect x="-21" y="14" width="42" height="11" rx="1" fill="#6b3939"/><rect x="23" y="14" width="42" height="11" rx="1" fill="#824a43"/></pattern>
       <pattern id="soot" width="44" height="26" patternUnits="userSpaceOnUse"><rect width="44" height="26" fill="#0d0607"/><rect x="1" y="1" width="42" height="11" fill="#22100f"/><rect x="-21" y="14" width="42" height="11" fill="#1c0d0d"/><rect x="23" y="14" width="42" height="11" fill="#261312"/></pattern>
-      <linearGradient id="post" x1="0" x2="1"><stop offset="0" stop-color="#5a3238"/><stop offset=".4" stop-color="#a06358"/><stop offset="1" stop-color="#4a2a32"/></linearGradient>
-      <linearGradient id="cap" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b0705f"/><stop offset=".5" stop-color="#7a4844"/><stop offset="1" stop-color="#4a2a32"/></linearGradient>
+      <linearGradient id="post" x1="0" x2="1"><stop offset="0" stop-color="#1b2840"/><stop offset=".4" stop-color="#354a6d"/><stop offset="1" stop-color="#1a2740"/></linearGradient>
+      <linearGradient id="cap" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b7299"/><stop offset=".5" stop-color="#2a3b58"/><stop offset="1" stop-color="#1a2740"/></linearGradient>
       <linearGradient id="slab" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a08a86"/><stop offset=".35" stop-color="#776264"/><stop offset="1" stop-color="#3e2f38"/></linearGradient>
       <radialGradient id="mouth" cx=".5" cy=".95" r=".85"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".75"/><stop offset=".5" stop-color="#c2410f" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
       <linearGradient id="log" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a4a2c"/><stop offset=".5" stop-color="#4a2918"/><stop offset="1" stop-color="#24120b"/></linearGradient></defs>
