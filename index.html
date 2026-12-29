@@ -283,12 +283,25 @@
   @keyframes mote{0%{opacity:0; transform:none}20%{opacity:.75}75%{opacity:.5}100%{opacity:0; transform:translate(var(--dx), var(--dy))}}
   .spine.cur .face{box-shadow:0 0 0 1.5px #ffd27a, 0 0 16px 4px rgba(255,210,122,.55); animation:nowglow 2.6s ease-in-out infinite}
   @keyframes nowglow{50%{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 26px 8px rgba(255,210,122,.8)}}
-  .nowtag{position:absolute; top:22px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:3px 8px 3px 14px; white-space:nowrap; z-index:3;
-    background:#f3e9d6; color:#8e1218; border-radius:2px 8px 8px 2px; box-shadow:0 3px 6px rgba(0,0,0,.5); font:700 10px Cinzel,serif; letter-spacing:.1em;
+  .nowtag{position:absolute; top:22px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:6px 14px 6px 24px; white-space:nowrap; z-index:3;
+    background:#f3e9d6; color:#8e1218; border-radius:2px 8px 8px 2px; box-shadow:0 3px 6px rgba(0,0,0,.5); font:700 17px Cinzel,serif; letter-spacing:.1em;
     animation:sway 4s ease-in-out infinite}
-  .nowtag::before{content:""; position:absolute; left:5px; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%; background:#2c1a2a}
+  .nowtag::before{content:""; position:absolute; left:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#2c1a2a}
   .nowtag::after{content:""; position:absolute; left:50%; top:-10px; width:1px; height:10px; background:#c9a24a}
+  .board:has(.low){z-index:3} .nowtag.low{top:2px; font-size:20px; animation:none; transform:translateX(-50%)} .nowtag.low::after{display:none}   /* bottom shelf: sits across the board and plinth */
   @keyframes sway{50%{transform:translateX(-50%) rotate(2deg)}}
+  /* current reads stand face out in their own compartment until they're finished */
+  .back.display{justify-content:center; gap:var(--gap,16px)}
+  .stand{position:relative; flex:none; padding-bottom:9px}
+  .stand::after{content:""; position:absolute; left:8%; right:8%; bottom:0; height:9px; border-radius:2px 2px 1px 1px;
+    background:linear-gradient(180deg,#f5dc93,#c9a24a 35%,#8a6722); box-shadow:0 2px 4px rgba(0,0,0,.6)}
+  .spine.out{display:block}
+  .spine.out .face{border-radius:2px 3px 3px 2px; background:var(--base) center/100% 100% no-repeat; background-image:var(--cover)}
+  .spine.out .face::before{opacity:.2}
+  .spine.out .face::after{background:linear-gradient(90deg, rgba(0,0,0,.3), rgba(255,255,255,.22) 2.5%, rgba(0,0,0,.14) 5%, transparent 8%)}
+  .spine.out:hover,.spine.out:focus-visible{transform:translateY(-7px)}
+  .soon{display:grid; place-items:center; box-sizing:border-box; padding:10px; text-align:center; background:#f3e9d6; color:#4a3e35;
+    border:1px solid #c9a24a; outline:3px solid #f3e9d6; box-shadow:0 4px 8px rgba(0,0,0,.5); font:italic 13px/1.4 Fraunces,serif}
   .spine.pulled{opacity:0; transition:none}
   .ribbon{position:absolute; top:-26px; left:58%; width:7px; height:44px; background:linear-gradient(90deg,#8e1218,#c62a30,#8e1218); z-index:0;
     clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
@@ -507,15 +520,17 @@ const YEARS = [
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
 ];
-/* Shelves run oldest year → newest; each year's books stay in reading order, so the
-   current reads end up last, right next to the bookend. */
-const SHELF_ORDER = [...YEARS].reverse();
+/* Shelves run oldest year → newest, each in reading order. Books marked current:1 stand face out
+   in the "Reading now" compartment instead; remove the mark and they take their place on the year's shelf. */
+const READING = [...YEARS].reverse().flatMap(Y => Y.books.filter(n => LIB[n].current));
+const SHELF_ORDER = [...YEARS].reverse().map(Y => ({y:Y.y, books:Y.books.filter(n => !LIB[n].current)})).filter(Y => Y.books.length);
 const yearOf = {}; YEARS.forEach(Y => Y.books.forEach(n => yearOf[n] = Y.y));
 const kind = b => b.tags.includes("Nonfiction") ? "Nonfiction" : "Fiction";
 const gr = b => b.gr || "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t + " " + b.a);
 
 /* ---------- spines ---------- */
-const spines = {};
+const spines = {};    // what stands on the wall: a spine, or the front cover of a current read
+const spineOf = {};   // every book's spine, which the flying book wears
 for (const [n, b] of Object.entries(LIB)) {
   const s = b.sp, el = document.createElement("button");
   el.className = "spine" + (b.hc ? " hc" : "") + (b.current ? " cur" : ""); el.dataset.n = n;
@@ -534,7 +549,14 @@ for (const [n, b] of Object.entries(LIB)) {
     `<span class="face"><span class="art"></span><span class="sheen"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
     (s.auTop ? `<span class="txt" style="inset:8px 0 auto;height:calc(var(--h)*.2 - 8px);justify-content:center">${author}</span>` : "") +
     (b.fav ? `<span class="fav" title="Club favourite">👍</span>` : "") + `</span>`;
-  spines[n] = el;
+  spines[n] = spineOf[n] = el;
+  if (b.current) {
+    const c = spines[n] = document.createElement("button");
+    c.className = "spine cur out"; c.dataset.n = n;
+    c.setAttribute("aria-label", `${b.t} by ${b.a}, reading now`);
+    c.style.setProperty("--cover", img(n)); c.style.setProperty("--base", s.base || "#3a2a2a");
+    c.innerHTML = `<span class="face"><span class="sheen"></span></span>`;
+  }
 }
 
 
@@ -600,6 +622,16 @@ function fillShelves(){
   const bw = k => LIB[k].dims[2] * PX + (LIB[k].hc ? 2 : 0);
   const yearW = (Y, i) => Math.ceil(Y.books.reduce((t, k) => t + bw(k) + 1, 0) + frame + (i === nYears - 1 ? ENDROOM * PX + 8 : 0));
 
+  const dress = k => {
+    const book = LIB[k], sp = spineOf[k], bwk = bw(k), h = book.dims[1] * PX + (book.hc ? 3 : 0), cap = PX / 17.5;
+    sp.style.setProperty("--w", bwk + "px"); sp.style.setProperty("--h", h + "px");
+    sp.style.setProperty("--tfs", Math.min(((book.sp.short || book.t).length > 26 ? 12 : 16) * cap, bwk * 0.45) * (book.sp.tscale || 1) + "px");
+    sp.style.setProperty("--afs", Math.min(9 * cap, bwk * 0.36) + "px");
+    const pad = v => v.endsWith("%") ? v : parseFloat(v) * cap + "px";   // keep lettering clear of the colour bands
+    sp.style.setProperty("--pt", pad(book.sp.pt || "6px"));
+    sp.style.setProperty("--pb", pad(book.sp.pb || (book.fav ? "30px" : "6px")));
+  };
+
   // reading order runs across the wall, one shelf row at a time: left case, then right case
   const slots = []; const cols = G.sides;
   for (let r = 0; r < ROWS; r++) cols.forEach((S, si) => slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}));
@@ -613,8 +645,17 @@ function fillShelves(){
   for (let cap = Math.max(...SHELF_ORDER.map(yearW)); cap < widest; cap += 10) { const p = pack(cap); if (p.last <= plan.last) { plan = p; break; } }
   slots.forEach((S, n) => { S.years = plan.out[n]; S.used = S.years.reduce((t, y) => t + y.w, 0) + GAP * Math.max(0, S.years.length - 1); });
 
+  // current reads go right after the newest year, or on the next shelf if that one is too full
+  const cw = k => LIB[k].dims[0] * PX, nowGap = 16, soonW = 5.5 * PX;
+  const nowW = (READING.length ? READING.reduce((t, k) => t + cw(k), 0) + nowGap * (READING.length - 1) : soonW) + frame + 24;
+  let nowAt = plan.last;
+  if (slots[nowAt].inner - slots[nowAt].used - GAP < nowW * .8 && nowAt < slots.length - 1) nowAt++;
+  const nowSlot = slots[nowAt], nowRoom = nowSlot.inner - nowSlot.used - (nowSlot.years.length ? GAP : 0);
+  nowSlot.now = Math.min(nowW, nowRoom);
+  const nowScale = Math.min(1, nowSlot.now / nowW);
+
   // the ladder may roll anywhere on the right-hand case that wouldn't hide a book
-  const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 1 && S.r > 0 && S.years.length).map(S => S.used + PAD + 6));
+  const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 1 && S.r > 0 && (S.years.length || S.now)).map(S => S.used + (S.now ? S.now + GAP : 0) + PAD + 6));
   G.ladMax = G.SW - 92; G.ladMin = Math.min(G.ladMax, right.x + Math.max(8, busy));
   rollLadder(G.ladMin + (G.ladMax - G.ladMin) * .3, true);
 
@@ -633,29 +674,24 @@ function fillShelves(){
       const ownBay = leftover >= G.bayH * .45;
       S.years.forEach(({Y, i, w}, j) => {
         const isLastYear = i === nYears - 1, lastInRow = j === S.years.length - 1;
-        const b = bay(w, lastInRow && !ownBay), back = b.firstChild; back.classList.add("lit");
-        Y.books.forEach(k => {
-          const book = LIB[k], sp = spines[k], bwk = bw(k), h = book.dims[1] * PX + (book.hc ? 3 : 0), cap = PX / 17.5;
-          sp.style.setProperty("--w", bwk + "px"); sp.style.setProperty("--h", h + "px");
-          sp.style.setProperty("--tfs", Math.min(((book.sp.short || book.t).length > 26 ? 12 : 16) * cap, bwk * 0.45) * (book.sp.tscale || 1) + "px");
-          sp.style.setProperty("--afs", Math.min(9 * cap, bwk * 0.36) + "px");
-          const pad = v => v.endsWith("%") ? v : parseFloat(v) * cap + "px";   // keep lettering clear of the colour bands
-          sp.style.setProperty("--pt", pad(book.sp.pt || "6px"));
-          sp.style.setProperty("--pb", pad(book.sp.pb || (book.fav ? "30px" : "6px")));
-          back.appendChild(sp);
-        });
+        const b = bay(w, lastInRow && !ownBay && !S.now), back = b.firstChild; back.classList.add("lit");
+        Y.books.forEach(k => { dress(k); back.appendChild(spineOf[k]); });
         if (isLastYear) back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px"></span>`);
         for (let m = 0; m < 6; m++) back.insertAdjacentHTML("beforeend", `<i class="mote" style="left:${(8 + rand() * 84).toFixed(0)}%;top:${(4 + rand() * 40).toFixed(0)}%;--dx:${(rand() * 60 - 30).toFixed(0)}px;--dy:${(30 + rand() * 70).toFixed(0)}px;animation-duration:${(9 + rand() * 9).toFixed(1)}s;animation-delay:-${(rand() * 18).toFixed(1)}s"></i>`);
         b.lastChild.innerHTML = `<span class="plate">${Y.y}</span>`;
-        const cur = Y.books.filter(k => LIB[k].current);
-        if (cur.length) requestAnimationFrame(() => {
-          const a = spines[cur[0]], z = spines[cur.at(-1)];
-          const mid = (a.offsetLeft + z.offsetLeft + z.offsetWidth) / 2 + PAD;
-          b.lastChild.insertAdjacentHTML("beforeend", `<span class="nowtag" style="left:${mid}px">Reading now</span>`);
-        });
       });
+      if (S.now) {
+        const b = bay(S.now, S.years.length > 0), back = b.firstChild; back.classList.add("lit", "display");
+        back.style.setProperty("--gap", nowGap * nowScale + "px");
+        const stand = el => { const d = document.createElement("div"); d.className = "stand"; d.appendChild(el); back.appendChild(d); };
+        READING.forEach(k => { dress(k); const c = spines[k];
+          c.style.setProperty("--w", cw(k) * nowScale + "px"); c.style.setProperty("--h", LIB[k].dims[1] * PX * nowScale + "px"); stand(c); });
+        if (READING.length) b.lastChild.innerHTML = `<span class="nowtag${S.r === ROWS - 1 ? " low" : ""}" style="left:50%">Reading now</span>`;
+        else { const card = document.createElement("div"); card.className = "soon"; card.textContent = "Next read coming soon";
+          card.style.cssText = `width:${soonW * nowScale}px;height:${8 * PX * nowScale}px`; stand(card); }
+      }
       // whatever the years leave over stays an empty compartment (an empty row is split into a few)
-      const empties = S.years.length ? (ownBay ? 1 : 0) : Math.max(1, Math.round(S.inner / (G.bayH * 1.15)));
+      const empties = S.years.length ? (ownBay && !S.now ? 1 : 0) : Math.max(1, Math.round((S.inner - (S.now || 0)) / (G.bayH * 1.15)));
       for (let q = 0; q < empties; q++) bay(0, true);
     });
     cases.appendChild(el);
@@ -1004,7 +1040,7 @@ document.getElementById("stage").addEventListener("mouseover", e => {
   clearTimeout(window._l);   // the ladder rolls over once you settle on a book
   const st = document.getElementById("stage").getBoundingClientRect();
   window._l = setTimeout(() => rollLadder((r.left + r.width / 2 - st.left) / (st.width / G.SW) - 42), 220);
-  tip.innerHTML = `<b>${b.t}</b>${b.a} · ${yearOf[sp.dataset.n]}`;
+  tip.innerHTML = `<b>${b.t}</b>${b.a} · ${b.current ? "Reading now" : yearOf[sp.dataset.n]}`;
   tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = r.top - 10 + "px"; tip.classList.add("on");
 });
 document.getElementById("stage").addEventListener("mouseout", e => { if (e.target.closest(".spine")) tip.classList.remove("on"); });
@@ -1039,12 +1075,16 @@ let active = null;   // {spine, anim, phase: "out" | "open" | "back"}
 function flight(spine){
   const r = spine.getBoundingClientRect(), o = ov.getBoundingClientRect();
   const bw = parseFloat(bookEl.style.getPropertyValue("--bw")), bh = parseFloat(bookEl.style.getPropertyValue("--bh"));
-  const s = r.height / bh, d = r.width / s;
+  const out = spine.classList.contains("out"), s = r.height / bh, worn = flySpine.firstChild;
+  const sw = parseFloat(worn.style.getPropertyValue("--w")), sh = parseFloat(worn.style.getPropertyValue("--h")), d = out ? bh * sw / sh : r.width / s;
   bookEl.style.setProperty("--bd", d + "px");
-  flySpine.firstChild.style.transform = `scale(${d / spine.offsetWidth}, ${bh / spine.offsetHeight})`;
+  flySpine.firstChild.style.transform = `scale(${d / sw}, ${bh / sh})`;
   const x = r.left + r.width / 2 - o.left - o.width / 2 + d * s / 2, y = r.top + r.height / 2 - o.top - o.height / 2, z = -bw * s / 2;
   const near = 1 - 260 / 2200;   // coming 260px closer magnifies its offset; this keeps edge books on screen
   const at = (x, y, z, a, s, sx = s) => `translate3d(${x}px,${y}px,${z}px) rotateY(${a}deg) scale3d(${sx},${s},${s})`;
+  // a cover already faces the room, so it just comes forward
+  if (out) { const cx = r.left + r.width / 2 - o.left - o.width / 2; return [
+    {transform:at(cx, y, 0, 0, s), easing:"cubic-bezier(.35,0,.2,1)"}, {transform:at(0, 0, 0, 0, 1)}]; }
   return [
     // starts flat as a spine, so its sides only appear as it slides out
     {transform:at(x, y, 0, 90, s, .001), easing:"cubic-bezier(.4,0,.75,.75)"},
@@ -1059,11 +1099,11 @@ function openBook(n, spine){
   const k = Math.min(innerHeight * 0.8 / 9.5, innerWidth * 0.46 / 6.4, 58);
   bookEl.style.setProperty("--bw", w * k + "px"); bookEl.style.setProperty("--bh", h * k + "px");
   const copy = document.createElement("div");
-  copy.className = "spine" + (b.hc ? " hc" : ""); copy.style.cssText = spine.style.cssText; copy.innerHTML = spine.innerHTML;
+  copy.className = "spine" + (b.hc ? " hc" : ""); copy.style.cssText = spineOf[n].style.cssText; copy.innerHTML = spineOf[n].innerHTML;
   flySpine.replaceChildren(copy);
   bookEl.style.setProperty("--board", b.sp.base || (b.sp.bg.startsWith("#") ? b.sp.bg : "#3a2a2a"));
   front.style.backgroundImage = img(n);
-  document.getElementById("plateNo").textContent = `Read in ${yearOf[n]}`;
+  document.getElementById("plateNo").textContent = b.current ? "Reading now" : `Read in ${yearOf[n]}`;
   const tags = b.tags.map(t => `<span class="tag${t === "Fiction" || t === "Nonfiction" ? " k" : ""}">${t}</span>`).join("");
   const extra = [b.current && "📖 Currently reading", b.fav && "👍 A club favourite", b.audio && "🎧 Listened on audio"].filter(Boolean).join(" · ");
   page.innerHTML = `
@@ -1073,7 +1113,7 @@ function openBook(n, spine){
     <p class="by">by ${b.a}</p>
     <p class="blurb">${b.blurb}</p>
     ${b.note ? `<p class="note">“${b.note}”</p>` : ""}
-    <p class="meta">${extra ? extra + "<br>" : ""}${yearOf[n]} shelf · ${b.hc ? "Hardcover" : "Paperback"} · ${w}″ × ${h}″ × ${d}″</p>
+    <p class="meta">${extra ? extra + "<br>" : ""}${b.current ? "" : yearOf[n] + " shelf · "}${b.hc ? "Hardcover" : "Paperback"} · ${w}″ × ${h}″ × ${d}″</p>
     <a class="gr" href="${gr(b)}" target="_blank" rel="noopener">View on Goodreads ↗</a>`;
   page.scrollTop = 0;
   const me = active = {spine, phase:"out"};
