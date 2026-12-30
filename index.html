@@ -369,6 +369,13 @@
     box-shadow:inset -14px 0 20px -10px rgba(0,0,0,.25); display:grid; place-items:center; text-align:center; padding:24px}
   .bookplate{border:1.5px solid #b9a88f; padding:20px 16px; border-radius:4px; font-family:Fraunces,serif; color:#6f6257}
   .bookplate b{display:block; font-size:20px; color:var(--ink); margin:6px 0}
+  /* books one of us read alone get that reader's initial stamped inside the cover */
+  .stamp{position:absolute; right:9%; bottom:7%; width:clamp(46px,27%,92px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; container-type:inline-size;
+    color:#a3222b; border:3px solid; box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px; opacity:.82; transform:rotate(-14deg)}
+  .stamp[hidden]{display:none}
+  .stamp i{font:800 58cqw/1 Fraunces,serif}
+  .overlay.open .stamp{animation:stamp .32s cubic-bezier(.5,0,.9,.6) 1.05s backwards}
+  @keyframes stamp{from{opacity:0; transform:rotate(-4deg) scale(1.9)}}
   .close{position:fixed; top:18px; right:22px; background:#f8f3ea; border:0; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; color:var(--ink)}
 
 
@@ -424,7 +431,7 @@
   <div class="book" id="book">
     <div class="side bk"></div><div class="side et"></div><div class="side eb"></div><div class="side sp" id="flySpine" aria-hidden="true"></div>
     <div class="page" id="page"></div>
-    <div class="cover"><div class="front" id="front"></div><div class="backside"><div class="bookplate">From the library of<b>JS Book Club</b><span id="plateNo"></span></div></div></div>
+    <div class="cover"><div class="front" id="front"></div><div class="backside"><div class="bookplate">From the library of<b>JS Book Club</b><span id="plateNo"></span></div><div class="stamp" id="stamp" role="img" hidden><i></i></div></div></div>
   </div>
 </div>
 
@@ -452,7 +459,7 @@ const LIB = {
    sp:{bg:img(5),base:"#e6d8bc",pos:"2%",tf:F.cor,tw:600,tc:"#2b241c",tt:"uppercase",tls:".18em",af:F.cor,acol:"#2b241c",als:".18em",order:"ta"}},
  6:{t:"Where Do We Go from Here: Chaos or Community?",a:"Martin Luther King, Jr.",tags:["History","Nonfiction"],dims:[4.2,7,0.6],blurb:"King's last book: a vision for the movement after legal victories.",
    sp:{bg:"#f1ecdb",tf:F.pf,ts:"italic",tc:"#1a1a1a",af:F.pf,at:"none",aw:700,acol:"#d0532a",order:"ta",short:"Where Do We Go from Here"}},
- 7:{t:"My Brilliant Friend",a:"Elena Ferrante",tags:["Historical Fiction"],dims:[5.3,8.25,0.9],blurb:"Lila and Elena, a lifelong friendship forged in postwar Naples.",
+ 7:{t:"My Brilliant Friend",a:"Elena Ferrante",tags:["Historical Fiction"],dims:[5.3,8.25,0.9],solo:"S",blurb:"Lila and Elena, a lifelong friendship forged in postwar Naples.",
    sp:{bg:"linear-gradient(#fff 0 46%, #c97f86 46%)",tf:F.pf,tw:900,tc:"#fff",af:F.pf,aw:900,at:"none",acol:"#111",order:"at"}},
  8:{t:"Midnight's Children",a:"Salman Rushdie",tags:["Magical Realism","Historical Fiction"],dims:[5.2,8,1.2],blurb:"Born at the stroke of India's independence, and bound to its fate.",
    sp:{bg:"#fff9ec",band:"#d6343a",bt:"16px",bb:"16px",pt:"19px",pb:"19px",tf:F.cin,tc:"#1f7f8f",tt:"uppercase",tls:".02em",als:"0",af:F.cin,acol:"#1f7f8f",order:"at",dot:"#d6343a"}},
@@ -470,7 +477,7 @@ const LIB = {
    sp:{bg:"#f6d200",tf:F.anton,tw:400,tc:"#111",tt:"uppercase",tls:".02em",af:F.cour,acol:"#111",order:"ta"}},
  15:{t:"Gray Matters",a:"Theodore H. Schwartz",tags:["Medicine","Nonfiction"],dims:[6,9,1.2],hc:1,audio:1,blurb:"A neurosurgeon's frank account of operating on the brain.",
    sp:{bg:"linear-gradient(90deg,#4a8fc0,#62a5d3)",tf:F.osw,tw:500,tc:"#fff",tt:"uppercase",tls:".06em",af:F.osw,aw:500,acol:"#fff",order:"ta"}},
- 16:{t:"Piranesi",a:"Susanna Clarke",tags:["Fantasy"],dims:[5.5,8.25,0.75],blurb:"A man lives in an infinite House of halls, statues and tides.",
+ 16:{t:"Piranesi",a:"Susanna Clarke",tags:["Fantasy"],dims:[5.5,8.25,0.75],solo:"S",blurb:"A man lives in an infinite House of halls, statues and tides.",
    sp:{bg:img(16),base:"#262c6e",pos:"12%",tint:"rgba(20,24,80,.3)",tf:F.cin,tc:"#efe2c2",tt:"uppercase",tls:".08em",af:F.cin,acol:"#d6b35a",order:"at"}},
  17:{t:"These Truths",a:"Jill Lepore",tags:["History","Nonfiction"],dims:[6.1,9.25,1.9],blurb:"A sweeping one-volume history of the United States.",
    sp:{bg:"#f1e9d8",tf:F.osw,tc:"#3b4a6b",tt:"uppercase",af:F.osw,aw:700,acol:"#b3343b",order:"ta"}},
@@ -478,7 +485,7 @@ const LIB = {
    sp:{bg:"#ef5259",tf:F.jos,tw:300,tc:"#fff",tt:"uppercase",tls:".15em",af:F.jos,acol:"#fff",order:"ta"}},
  19:{t:"The Secret History",a:"Donna Tartt",tags:["Dark Academia","Fiction"],dims:[5.2,8,1.2],blurb:"Classics students at a Vermont college, and the murder they commit.",
    sp:{bg:img(19),base:"#9c8250",pos:"55%",tint:"rgba(120,95,50,.25)",tf:F.cin,tc:"#1a1610",tt:"uppercase",tls:".18em",af:F.cin,acol:"#1a1610",als:".14em",order:"at"}},
- 20:{t:"Verity",a:"Colleen Hoover",tags:["Thriller"],dims:[5.5,8.25,0.85],blurb:"A struggling writer finds a chilling autobiography in a famous author's home.",
+ 20:{t:"Verity",a:"Colleen Hoover",tags:["Thriller"],dims:[5.5,8.25,0.85],solo:"S",blurb:"A struggling writer finds a chilling autobiography in a famous author's home.",
    sp:{bg:img(20),base:"#0d1d17",pos:"20%",tint:"rgba(5,20,15,.45)",tf:F.vibes,tw:400,tc:"#dcc679",tscale:1.35,af:F.osw,aw:700,acol:"#efe6c6",als:".12em",order:"ta"}},
  21:{t:"Small Things Like These",a:"Claire Keegan",tags:["Fiction"],dims:[5,7.5,0.35],blurb:"Christmas 1985 in an Irish town, and one man's quiet act of conscience.",
    sp:{bg:"#0d7a3c",tf:F.cor,tw:600,tc:"#fff",tt:"uppercase",tls:".1em",af:F.cor,acol:"#e7f2ea",order:"ta"}},
@@ -503,11 +510,11 @@ const LIB = {
    sp:{bg:"#fff6e2",tf:F.rye,tw:400,tc:"#e0207a",af:F.rye,aw:400,acol:"#111",order:"at",band:"#f6d10e",bb:"10px"}},
  31:{t:"I, Robot",a:"Isaac Asimov",tags:["Classics","Science Fiction"],dims:[4.2,6.9,0.75],blurb:"Nine stories built on the Three Laws of Robotics.",
    sp:{bg:"linear-gradient(90deg,#b7240f,#d0361a)",tf:F.mic,tw:400,tc:"#120a08",tt:"uppercase",af:F.mic,aw:400,acol:"#120a08",order:"at"}},
- 32:{t:"The Silent Patient",a:"Alex Michaelides",tags:["Thriller"],dims:[5.1,7.8,0.95],blurb:"She shot her husband, then never spoke another word.",
+ 32:{t:"The Silent Patient",a:"Alex Michaelides",tags:["Thriller"],dims:[5.1,7.8,0.95],solo:"S",blurb:"She shot her husband, then never spoke another word.",
    sp:{bg:"linear-gradient(#e8f2f6,#bcd9e5 45%,#2d7fa0 80%)",tf:F.mont,tw:800,tc:"#d8222a",tt:"uppercase",af:F.mont,aw:600,acol:"#fff",order:"ta"}},
  33:{t:"Crime and Punishment",a:"Fyodor Dostoevsky",tags:["Classics","Fiction"],dims:[5.2,8,1.25],blurb:"Raskolnikov commits a murder and cannot outrun his conscience.",
    sp:{bg:"#f8f5ee",band:"#111",bt:"22%",pt:"25%",tf:F.osw,tw:700,tc:"#111",tt:"uppercase",af:F.cour,acol:"#fff",order:"ta",auTop:1}},
- 34:{t:"Strangers",a:"Belle Burden",tags:["Memoir","Nonfiction"],dims:[5.8,8.5,0.95],hc:1,gr:"https://www.goodreads.com/book/show/231108670",blurb:"A marriage ends without warning, and a wife asks how well she ever knew her husband.",
+ 34:{t:"Strangers",a:"Belle Burden",tags:["Memoir","Nonfiction"],dims:[5.8,8.5,0.95],solo:"S",hc:1,gr:"https://www.goodreads.com/book/show/231108670",blurb:"A marriage ends without warning, and a wife asks how well she ever knew her husband.",
    sp:{bg:"#f6ecdb",tf:F.jos,tw:700,tc:"#3a5fd0",af:F.jos,aw:700,at:"none",acol:"#2a2826",order:"ta"}},
 };
 
@@ -520,6 +527,7 @@ const YEARS = [
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
 ];
+/* solo:"S" marks a book S read alone: the initial is stamped inside the cover when it opens. */
 /* Shelves run oldest year → newest, each in reading order. Books marked current:1 stand face out
    in the "Reading now" compartment instead; remove the mark and they take their place on the year's shelf. */
 const READING = [...YEARS].reverse().flatMap(Y => Y.books.filter(n => LIB[n].current));
@@ -1104,6 +1112,8 @@ function openBook(n, spine){
   bookEl.style.setProperty("--board", b.sp.base || (b.sp.bg.startsWith("#") ? b.sp.bg : "#3a2a2a"));
   front.style.backgroundImage = img(n);
   document.getElementById("plateNo").textContent = b.current ? "Reading now" : `Read in ${yearOf[n]}`;
+  const stamp = document.getElementById("stamp"); stamp.hidden = !b.solo;
+  if (b.solo) { stamp.firstChild.textContent = b.solo; stamp.setAttribute("aria-label", `Read solo by ${b.solo}`); }
   const tags = b.tags.map(t => `<span class="tag${t === "Fiction" || t === "Nonfiction" ? " k" : ""}">${t}</span>`).join("");
   const extra = [b.current && "📖 Currently reading", b.fav && "👍 A club favourite", b.audio && "🎧 Listened on audio"].filter(Boolean).join(" · ");
   page.innerHTML = `
