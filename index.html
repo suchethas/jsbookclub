@@ -303,8 +303,6 @@
   .soon{display:grid; place-items:center; box-sizing:border-box; padding:10px; text-align:center; background:#f3e9d6; color:#4a3e35;
     border:1px solid #c9a24a; outline:3px solid #f3e9d6; box-shadow:0 4px 8px rgba(0,0,0,.5); font:italic 13px/1.4 Fraunces,serif}
   .spine.pulled{opacity:0; transition:none}
-  .ribbon{position:absolute; top:-26px; left:58%; width:7px; height:44px; background:linear-gradient(90deg,#8e1218,#c62a30,#8e1218); z-index:0;
-    clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
   .fav{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:min(18px, calc(var(--w) - 6px)); aspect-ratio:1; border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7b53c 60%,#b88516); box-shadow:0 1px 2px rgba(0,0,0,.5);
     display:grid; place-items:center; font-size:min(10px, calc(var(--w) * .3)); z-index:2}
@@ -516,13 +514,15 @@ const LIB = {
    sp:{bg:"#f8f5ee",band:"#111",bt:"22%",pt:"25%",tf:F.osw,tw:700,tc:"#111",tt:"uppercase",af:F.cour,acol:"#fff",order:"ta",auTop:1}},
  34:{t:"Strangers",a:"Belle Burden",tags:["Memoir","Nonfiction"],dims:[5.8,8.5,0.95],solo:"S",hc:1,gr:"https://www.goodreads.com/book/show/231108670",blurb:"A marriage ends without warning, and a wife asks how well she ever knew her husband.",
    sp:{bg:"#f6ecdb",tf:F.jos,tw:700,tc:"#3a5fd0",af:F.jos,aw:700,at:"none",acol:"#2a2826",order:"ta"}},
+ 35:{t:"Fruit Fly",a:"Josh Silver",tags:["Thriller","Fiction"],dims:[5.8,8.5,1.15],solo:"S",hc:1,current:1,gr:"https://www.goodreads.com/book/show/243596291",blurb:"A blocked novelist hunting for her next book fixes on a vulnerable young man's life.",
+   sp:{bg:"linear-gradient(#a6ff00 0 50%,#f4661b 50%)",tf:F.arch,tw:400,tc:"#111",tt:"uppercase",af:F.arch,aw:400,at:"uppercase",acol:"#b8ff2e",order:"ta"}},
 };
 
 
 /* Order on the Canva page: newest year first, but within a year the books run in reading order
    (left to right, top to bottom), e.g. The Poppy War → The Dragon Republic → The Burning God. */
 const YEARS = [
-  {y:2026, books:[33,21,27,18,32,16,20,7,15,22,34]},
+  {y:2026, books:[33,21,27,18,32,16,20,7,15,22,34,35]},
   {y:2025, books:[6,4,30,9,10,29,3]},
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
   {y:2023, books:[25,17,12,13,8]},
@@ -553,8 +553,7 @@ for (const [n, b] of Object.entries(LIB)) {
   const dot = s.dot ? `<span class="dot"></span>` : "";
   let inner = s.order === "at" ? author + title + dot : title + author + dot;
   if (s.auTop) inner = title + `<span></span>`;
-  el.innerHTML = (b.current ? `<span class="ribbon" title="Currently reading"></span>` : "") +
-    `<span class="face"><span class="art"></span><span class="sheen"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
+  el.innerHTML = `<span class="face"><span class="art"></span><span class="sheen"></span><span class="tint"></span><span class="bandT"></span><span class="bandB"></span><span class="txt">${inner}</span>` +
     (s.auTop ? `<span class="txt" style="inset:8px 0 auto;height:calc(var(--h)*.2 - 8px);justify-content:center">${author}</span>` : "") +
     (b.fav ? `<span class="fav" title="Club favourite">👍</span>` : "") + `</span>`;
   spines[n] = spineOf[n] = el;
