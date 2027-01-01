@@ -217,7 +217,8 @@
     background:radial-gradient(ellipse 55% 85% at 50% 62%,rgba(255,190,120,.16),rgba(20,8,8,.18) 60%,rgba(15,6,8,.5)), var(--brick)}
   .wall::after{content:""; position:absolute; left:0; right:0; bottom:0; height:30px; background:linear-gradient(180deg,#5b7299 0 2px,var(--wood-l) 3px,var(--wood) 26px,#111b2e); box-shadow:0 -3px 6px rgba(0,0,0,.45)}
   .plant{position:absolute; z-index:3; pointer-events:none; overflow:visible; transition:filter .8s; filter:drop-shadow(5px 7px 4px rgba(0,0,0,.45))}
-  .plant .swing{transform-origin:0 12px; animation:hang 7s ease-in-out infinite alternate}
+  .plant .swing{transform-origin:0 12px}
+  @media (hover:hover) and (min-width:700px){.plant .swing{animation:hang 7s ease-in-out infinite alternate}}   /* still on phones, where redrawing them every frame flickers */
   @keyframes hang{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
   .tapestry{position:absolute; z-index:3; pointer-events:none; overflow:visible; transition:filter .8s; filter:drop-shadow(4px 7px 5px rgba(0,0,0,.5))}
   .dark .tapestry{filter:brightness(.4) saturate(.7)}
@@ -306,13 +307,13 @@
   @keyframes mote{0%{opacity:0; transform:none}20%{opacity:.75}75%{opacity:.5}100%{opacity:0; transform:translate(var(--dx), var(--dy))}}
   .spine.cur .face{box-shadow:0 0 0 1.5px #ffd27a, 0 0 16px 4px rgba(255,210,122,.55); animation:nowglow 2.6s ease-in-out infinite}
   @keyframes nowglow{50%{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 26px 8px rgba(255,210,122,.8)}}
-  .nowtag{position:absolute; top:15px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:6px 14px 6px 24px; white-space:nowrap; z-index:3;
+  .nowtag{position:absolute; top:15px; translate:-50% 0; transform:rotate(-3deg); transform-origin:top center; padding:6px 14px 6px 24px; white-space:nowrap; z-index:3;
     background:#f3e9d6; color:#8e1218; border-radius:2px 8px 8px 2px; box-shadow:0 3px 6px rgba(0,0,0,.5); font:700 17px Cinzel,serif; letter-spacing:.1em;
     animation:sway 4s ease-in-out infinite}
   .nowtag::before{content:""; position:absolute; left:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#2c1a2a}
   .nowtag::after{content:""; position:absolute; left:50%; top:-10px; width:1px; height:10px; background:#c9a24a}
-  .board:has(.low){z-index:3} .nowtag.low{top:2px; font-size:20px; animation:none; transform:translateX(-50%)} .nowtag.low::after{display:none}   /* bottom shelf: sits across the board and plinth */
-  @keyframes sway{50%{transform:translateX(-50%) rotate(2deg)}}
+  .board:has(.low){z-index:3} .nowtag.low{top:2px; font-size:20px; animation:none; transform:none} .nowtag.low::after{display:none}   /* bottom shelf: sits across the board and plinth */
+  @keyframes sway{0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(2deg)}}
   /* current reads stand face out in their own compartment until they're finished */
   .back.display{justify-content:center; gap:var(--gap,16px)}
   .stand{position:relative; flex:none; padding-bottom:9px}
@@ -972,12 +973,18 @@ function drawPlants(decor){
       for (let i = 0; i < 26; i++) o += `<circle cx="${f(rnd(-20, 20))}" cy="${f(rnd(-5, 2))}" r="2.8" fill="${pick(g)}"/>`;
       return o; }};
   const POTS = {clay:["#d98a5c","#b5623a","#7a3c22"], cream:["#fbf3e2","#e3d5ba","#a8977a"]};
+  // give a drawing a box as big as itself: Safari drops or flickers anything filtered that is painted outside its own box
+  const boxUp = svg => { const g = svg.querySelector(":scope > g"), b = g.getBBox(), M = 24, t = g.getAttribute("transform");
+    const k = parseFloat(t.slice(6)), X = Math.floor(b.x * k) - M, Y = Math.floor(b.y * k) - M;
+    svg.setAttribute("width", Math.ceil(b.width * k) + 2 * M); svg.setAttribute("height", Math.ceil(b.height * k) + 2 * M);
+    svg.style.left = parseFloat(svg.style.left) + X + "px"; svg.style.top = parseFloat(svg.style.top) + Y + "px";
+    g.setAttribute("transform", `translate(${-X} ${-Y}) ${t}`); };
   const hang = (x, y, k, kind, pot, len) => { const [a, b, c] = POTS[pot], id = "pot-" + pot;
     decor.insertAdjacentHTML("beforeend", `<svg class="plant" style="left:${f(x)}px;top:${y}px" width="1" height="1"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><g transform="scale(${k.toFixed(2)})">
       <path d="M-15 -6V30M-15 2H0q5 0 5 5t-5 5M-15 22Q-13 6 0 2" fill="none" stroke="#17130f" stroke-width="3.4" stroke-linecap="round"/><path d="M-16 -5V29M-14 1H0" stroke="#6a6058" stroke-width=".9"/>
       <g class="swing"><path d="M0 12L-22 74M0 12L22 74M0 12V74" stroke="#e5d3ae" stroke-width="1.7" fill="none"/><circle cy="15" r="3" fill="#e5d3ae"/>
         <path d="M-22 74H22L16 108Q0 113 -16 108z" fill="url(#${id})"/><rect x="-24" y="70" width="48" height="8" rx="2" fill="url(#${id})"/><path d="M-22 79H22" stroke="#000" stroke-opacity=".3" stroke-width="1.5"/>
-        <g transform="translate(0 72)">${KINDS[kind](len)}</g></g></g></svg>`); };
+        <g transform="translate(0 72)">${KINDS[kind](len)}</g></g></g></svg>`); boxUp(decor.lastElementChild); };
   // white cotton hangings, knotted like crochet so the brick shows through: 64 wide on a wooden rod, diamonds on one side of the window, chevrons on the other
   const tapestry = (x, y, z, motif) => { const W = 64, C = W / 2, edge = px => 146 + 66 * (1 - Math.abs(px - C) / C), SY = 8.5;
     const cord = (d, w) => `<path d="${d}" stroke="#a99c86" stroke-width="${w + 1}"/><path d="${d}" stroke="#fffaf0" stroke-width="${w}"/>`;
@@ -1033,7 +1040,7 @@ function drawPlants(decor){
     if (tub === "cream") for (let q = -4; q <= 4; q++) weave += `M${q * 8} 4L${f(q * 6.6)} 62`;
     decor.insertAdjacentHTML("beforeend", `<svg class="plant" style="left:${f(x)}px;top:${y}px" width="1" height="1"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><g transform="scale(${z.toFixed(2)})">
       <ellipse cx="6" cy="0" rx="50" ry="8" fill="#000" opacity=".5"/><g transform="translate(0 -66)"><ellipse rx="36" ry="5" fill="#2a1a12"/>${FLOORPLANTS[kind]()}
-      <path d="M-38 -2Q0 7 38 -2L31 62Q0 71 -31 62z" fill="url(#${id})"/><path d="${weave}" stroke="#4a3216" stroke-opacity="${tub === "cream" ? .18 : .5}" stroke-width="1.6" fill="none"/>${tub === "clay" || tub === "navy" ? `<path d="M-41 -4Q0 6 41 -4L40 9Q0 18 -40 9z" fill="url(#${id})"/><path d="M-39 10Q0 19 39 10" stroke="#000" stroke-opacity=".3" stroke-width="1.5" fill="none"/>` : ""}</g></g></svg>`); };
+      <path d="M-38 -2Q0 7 38 -2L31 62Q0 71 -31 62z" fill="url(#${id})"/><path d="${weave}" stroke="#4a3216" stroke-opacity="${tub === "cream" ? .18 : .5}" stroke-width="1.6" fill="none"/>${tub === "clay" || tub === "navy" ? `<path d="M-41 -4Q0 6 41 -4L40 9Q0 18 -40 9z" fill="url(#${id})"/><path d="M-39 10Q0 19 39 10" stroke="#000" stroke-opacity=".3" stroke-width="1.5" fill="none"/>` : ""}</g></g></svg>`); boxUp(decor.lastElementChild); };
   // each stretch of wall has a strip of brick at either end of its bookcases
   G.sides.forEach((S, si) => { const U = G.units.filter(u => u.si === si), gap = U[0].x - S.x;
     const k = Math.max(.5, Math.min(1.25, gap / 70)), mid = gap / 2, L = S.x + mid, R = S.x + S.w - mid, [out, inn] = si ? [R, L] : [L, R];
