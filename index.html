@@ -150,6 +150,7 @@
   .rail{z-index:1}
   .ladder{z-index:3}
   .aqua{position:absolute; z-index:3; pointer-events:none} .aqua svg{display:block; overflow:visible; transition:filter .8s} .aqua canvas{position:absolute}
+  .swans{position:absolute; z-index:2; pointer-events:none; overflow:visible; transition:filter .8s} .dark .swans{filter:brightness(.4) saturate(.75)}
   .dark .aqua svg:not(.fairy){filter:brightness(.42) saturate(.75)}
   .feed{position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; border-radius:50%; -webkit-tap-highlight-color:transparent}
   .feed svg{position:absolute} .feed .tin{transform-box:fill-box; transform-origin:50% 100%}
@@ -943,7 +944,7 @@ function drawScene(){
       <path class="shade" d="M${M - 38} 2Q${M} 7 ${M + 38} 2L${M + 62} 85Q${M} 95 ${M - 62} 85z" fill="url(#linen)"/><path d="${pleats}" stroke="#8a5a22" stroke-opacity=".28" stroke-width="1.400"/><path d="M${M - 38} 3Q${M} 8 ${M + 38} 3M${M - 61} 83Q${M} 93 ${M + 61} 83" stroke="#a8742f" stroke-width="3" fill="none"/>
       <path class="hit" d="M${M - 40} -14H${M + 40}L${M + 66} 92H${cx + 24}V136H${cx - 24}V92H${M - 66}z" fill="none"/></svg></button>`); }
 
-  drawTable(decor); drawPlants(decor); drawFairy(decor); drawFeed(decor); drawHearth(decor); drawCat(decor); drawGram(decor);
+  drawTable(decor); drawPlants(decor); drawFairy(decor); drawFeed(decor); drawHearth(decor); drawCat(decor); drawGram(decor); drawSwans(decor);
 
   // library ladder on a brass rail, hung under the top shelf
   const right = G.units.filter(U => U.si === 1), R = {x:right[0].x, w:right.length * UNIT_W}, RY = TOP + PANEL + G.bayH + PANEL + 5, LH = FLOOR + 10 - RY;
@@ -1176,6 +1177,26 @@ function lightFire(){
   if (!calm.matches) return requestAnimationFrame(burn);
   firelight.style.opacity = .85;                 // reduced motion: a still fire
   stillLife = () => { const cv = document.getElementById("fire"); flames.length = 0; for (let i = 0; i < 45; i++) fireStep(cv, .03); tankStep(document.getElementById("tank"), 2600); }; stillLife(); new MutationObserver(stillLife).observe(room, {attributes:true, attributeFilter:["class"]});
+}
+
+/* ---------- folded paper swans along the tops of the bookcases ---------- */
+function drawSwans(decor){
+  const PAPER = {   // lightest facet to darkest
+    white:["#fffdf6","#efe8da","#d3c9b8","#a89c8b"], page:["#f8ebcb","#e6d4a9","#c8b285","#987f56"], blush:["#fbdcd6","#eebdb6","#d3958f","#a0645f"], sky:["#d5e5ee","#b0cad9","#85a5b9","#587a90"]};
+  const swan = (x, z, dir, paper) => { const c = PAPER[paper], face = (pts, i) => `<path d="M${pts}z" fill="${c[i]}" stroke="${c[i]}" stroke-width=".5" stroke-linejoin="round"/>`;
+    const print = paper === "page" ? `<path d="${Array.from({length:7}, (_, i) => `M${40 + i * 2.4} ${-20 + i * 2}L${88 - i * 2.5} ${-15 + i * 2}`).join("")}" stroke="#4a3a22" stroke-opacity=".5" stroke-width=".9" stroke-dasharray="5 1.300 3 1.100 7 1.500" fill="none"/>` : "";   // folded from a book's page
+    return `<g transform="translate(${x.toFixed(1)} 0) scale(${(z * dir).toFixed(3)} ${z})">
+      <path d="M-24 0L-40 -22L-30 -48L-38 -74L-26 -76L-18 -40L18 -56L60 -40L26 0z" transform="translate(${5 * dir} 5)" fill="#000" opacity=".2"/><g transform="translate(-56 0)">
+      ${face("52 -28L84 -60L90 -30", 3)}${face("66 -28L102 -54L96 -22", 2)}
+      ${face("78 -24L116 -40L88 -8", 2)}${face("78 -24L116 -40L84 -27", 1)}
+      ${face("15 -22L60 -30L96 -20L80 0L32 0", 1)}${face("15 -22L60 -30L46 0L32 0", 2)}${face("46 0L60 -30L96 -20L80 0", 0)}${face("32 0L46 0L80 0L58 -7", 3)}${print}
+      ${face("38 -22L74 -58L70 -24", 0)}${face("74 -58L70 -24L80 -18", 2)}${face("70 -24L92 -52L84 -16", 0)}${face("92 -52L84 -16L92 -18", 2)}${face("38 -22L70 -24L84 -16L60 -9", 1)}
+      ${face("15 -22L26 -48L32 -47L30 -14", 0)}${face("32 -47L30 -14L42 -25L38 -45", 2)}${face("15 -22L30 -14L32 0", 3)}
+      ${face("26 -48L19 -72L24 -74L32 -47", 1)}${face("24 -74L32 -47L38 -45L30 -76", 2)}
+      ${face("19 -72L24 -81L31 -77L26 -69", 0)}${face("24 -81L10 -72L19 -68L26 -69", 1)}<path d="M10 -72L0 -63L19 -68z" fill="#e58a3a"/><path d="M0 -63L19 -68L14 -69z" fill="#b5601f"/></g></g>`; };
+  G.sides.forEach((S, si) => { const U = G.units.filter(u => u.si === si), w = U.length * UNIT_W, mid = U[0].x + w / 2;
+    const flock = (si ? [[.3, .72, "page"], [.79, -1, "white"]] : [[.16, -1, "white"], [.47, .68, "blush"], [.6, -.85, "sky"]]).map(([u, turn, c]) => swan((u - .5) * w, .3, turn, c));   // set down here and there, each turned its own way
+    decor.insertAdjacentHTML("beforeend", `<svg class="swans" style="left:${mid - w / 2}px;top:${TOP - 29}px" width="${w}" height="30" viewBox="${-w / 2} -29 ${w} 30" aria-hidden="true">${flock.join("")}</svg>`); });
 }
 
 /* ---------- the left corner: a round table with a goldfish bowl, a potted fig and a string of tiny lights ---------- */
