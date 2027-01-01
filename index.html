@@ -18,18 +18,29 @@
   body{font-family:Inter,system-ui,sans-serif; color:var(--ink); background:#170d18; overflow-x:hidden}
 
   .room{position:relative; background:#170d18}
-  /* the title is the top compartment of the bookcase; the categories are brass plates on the rail below it */
-  header{position:relative; z-index:2; padding:10px 10px 0; text-align:center;
-    background:linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d)); transition:box-shadow .8s}
-  .sign{position:relative; padding:30px 20px 24px;
-    background:linear-gradient(90deg,#121c30,#1a2740 20%,#1a2740 80%,#121c30);
-    box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6); transition:box-shadow .8s}
-  .sign::before{content:""; position:absolute; inset:0; pointer-events:none; transition:opacity .8s;
-    background:linear-gradient(180deg, #ffe2a6 0 2px, rgba(255,205,125,.55) 3px, transparent 16px),
-      radial-gradient(ellipse 60% 120% at 50% 0, rgba(255,186,96,.55), rgba(255,160,80,.2) 50%, transparent 100%)}
-  header h1{position:relative; font-family:"Great Vibes",cursive; font-weight:400; font-size:clamp(36px,5.4vw,72px); line-height:1.1; margin:0; padding:.06em .2em; word-spacing:.1em; -webkit-text-stroke:.012em currentColor;
-    color:#f3d48c; text-shadow:0 -1px 0 rgba(60,25,10,.8), 0 1px 0 #fff0c4, 0 3px 3px rgba(0,0,0,.6), 0 8px 18px rgba(0,0,0,.45); transition:color .8s}
-  header p{position:relative; margin:8px 0 0; font-family:Fraunces,serif; font-style:italic; color:#ecd9bd; font-size:16px}
+  /* the ceiling (drawn by layCeiling), with a plaster cornice running along the top of the wall */
+  header{--ceil:clamp(64px,9.5vh,112px); position:relative; z-index:2; background:#2a211c}
+  .sign{position:relative; height:var(--ceil); overflow:hidden}
+  .ceiling{position:absolute; left:0; top:0; width:100%; height:100%; display:block; transition:filter .8s}
+  header h1{position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}   /* the name is kept for screen readers; the chandelier hangs in its place */
+  .chandelier{position:absolute; left:50%; top:calc(var(--ceil) * .25); z-index:2; height:calc(var(--ceil) * 2.25); width:auto; transform:translateX(-50%); overflow:visible; pointer-events:none}
+  .chandelier .lit{transition:opacity .8s}
+  .chandelier .halo{animation:candle 3.4s ease-in-out infinite alternate}
+  .chandelier .spark{animation:spark 4s ease-in-out infinite}
+  .chandelier .unlit{opacity:0; transition:opacity .8s}
+  @keyframes candle{0%{opacity:.82}35%{opacity:1}60%{opacity:.88}100%{opacity:1}}
+  @keyframes spark{0%,70%,100%{opacity:0}85%{opacity:1}}
+  .dark .chandelier .lit{opacity:0}
+  .dark .chandelier .unlit{opacity:1}
+  .cornice{position:relative; z-index:1; height:25px; transition:filter .8s; box-shadow:0 7px 12px rgba(0,0,0,.55);
+    background:radial-gradient(ellipse 62% 400% at 50% 0,transparent 20%,rgba(18,9,8,.3) 60%,rgba(18,9,8,.66)),
+      linear-gradient(180deg,#8c7a62 0 1px,#dccbab 2px 4px,#7d6b55 5px,#a8967a 7px,#d6c5a4 10px,#5f503f 11px,transparent 12px),
+      repeating-linear-gradient(90deg,#cbb996 0 1px,#bdab8a 2px 7px,#8d7b62 8px,#75644f 9px 12px,#8a7860 13px) 0 calc(100% - 3px)/100% 6px no-repeat,
+      linear-gradient(0deg,#6d5c48 0 1px,#cdbb99 2px,#a39073 3px,transparent 3px calc(100% - 1px)),
+      linear-gradient(180deg,#b5a384,#c6b595 60%,#a08d70)}
+  .filters[hidden]{display:none}
+  .dark .ceiling{filter:brightness(.2) saturate(.55) hue-rotate(185deg)}
+  .dark .cornice{filter:brightness(.34) saturate(.6)}
   .filters{position:relative; display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:0 -10px; padding:11px 16px 12px;
     background:linear-gradient(180deg,#5b7299 0 2px,#354a6d 4px,#2a3b58 70%,#1a2740); box-shadow:0 6px 12px rgba(0,0,0,.5); transition:box-shadow .8s}
   .chip{border:1px solid rgba(226,184,98,.5); background:rgba(12,20,36,.7); color:#f0d9a6; padding:5px 9px; border-radius:3px; font:700 10.5px Cinzel,serif; letter-spacing:.03em; white-space:nowrap; cursor:pointer; transition:.15s;
@@ -139,12 +150,19 @@
   .rail{z-index:1}
   .ladder{z-index:3}
 
-  .lamp{position:absolute; width:96px; height:112px; padding:0; border:0; background:none; cursor:pointer; border-radius:6px; z-index:4}
+  .lamp{position:absolute; padding:0; border:0; background:none; border-radius:6px; z-index:2; pointer-events:none}   /* behind the plants; only the shade and chain can be clicked */
+  .lamp .hit{pointer-events:all; cursor:pointer}
+  .lamp .lamptag{left:calc(100% + 8px); bottom:auto; top:26px; transform-origin:0 50%}
+  .lamp .lamptag::after{left:-6px; top:50%; margin-top:-6px; border:6px solid transparent; border-left:0; border-right-color:#f3e9d6}
+  .lamp.right .lamptag{left:auto; right:calc(100% + 8px); transform-origin:100% 50%}
+  .lamp.right .lamptag::after{left:auto; right:-6px; border:6px solid transparent; border-right:0; border-left-color:#f3e9d6}
+  .lamp.right:not(:hover):not(:focus-visible) .lamptag{opacity:0}   /* one label is enough */
+  .lamp .brasswork{transition:filter .5s}
+  .dark .lamp .brasswork{filter:brightness(.4)}
   .lamp svg{display:block; overflow:visible}
   .lamp:focus-visible{outline:2px solid #ffd27a; outline-offset:4px}
   .lamp .halo{pointer-events:none; transition:opacity .5s}
   .lamp .shade{transition:fill .5s}
-  .lamp::before{content:""; position:absolute; inset:-20px -20px 0}   /* roomier target for thumbs */
   .lamp .cord{transform-box:fill-box; transform-origin:50% 0; animation:cord 5s ease-in-out infinite}
   .lamp:hover .cord,.lamp:focus-visible .cord{animation-duration:1.6s}
   @keyframes cord{0%,48%,100%{transform:rotate(0)} 56%{transform:rotate(20deg)} 65%{transform:rotate(-16deg)} 74%{transform:rotate(11deg)} 83%{transform:rotate(-7deg)} 92%{transform:rotate(3deg)}}
@@ -172,11 +190,8 @@
   .dark .board{filter:brightness(.5) saturate(.7)}
   .dark .case{box-shadow:0 10px 22px rgba(0,0,0,.6), inset 0 0 0 1500px rgba(10,10,34,.62)}
   .dark .case::before{filter:brightness(.5) saturate(.7)}
-  .dark .window,.dark header{box-shadow:inset 0 0 0 1500px rgba(10,10,34,.62)}
+  .dark .window{box-shadow:inset 0 0 0 1500px rgba(10,10,34,.62)}
   .dark .filters{box-shadow:0 6px 12px rgba(0,0,0,.5), inset 0 0 0 1500px rgba(10,10,34,.55)}
-  .dark .sign{box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 0 0 0 1500px rgba(8,9,30,.62)}
-  .dark .sign::before{opacity:0}
-  .dark header h1{color:#b9a98f; text-shadow:0 2px 8px rgba(0,0,0,.6)}
   .dark .chip.on{filter:brightness(.75)}
   .dark .back{box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6), inset 0 0 0 1500px rgba(8,9,30,.62)}
   .dark .back::before,.dark .back.lit::before{opacity:0}
@@ -253,7 +268,7 @@
   .spine.lean:hover{transform:rotate(var(--lean,-6deg)) translateY(-10px)}
   .back{justify-content:flex-start}
   /* red painted-wood partitions, wedged from shelf to shelf, mark where each year begins: a flat front edge, and the side running back into the shelf */
-  .ydiv{flex:none; position:relative; align-self:flex-end; width:26px; margin:0 3px 0 2px; z-index:1;
+  .ydiv{flex:none; position:relative; align-self:flex-end; width:24px; margin:0 2px 0 1px; z-index:1;
     background:var(--grain-v), linear-gradient(90deg,#c3242c 0 17px,#5e0c11 17px,#8a141a 18px,#4a080c); background-size:180px 420px,auto;
     box-shadow:inset 0 9px 8px -4px rgba(0,0,0,.45), inset 0 -5px 5px -3px rgba(0,0,0,.45), inset 1px 0 0 rgba(255,150,140,.45), 4px 0 7px rgba(0,0,0,.5)}
   .ydiv span{position:absolute; left:1.5px; top:50%; width:14px; padding:9px 0; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl;
@@ -383,23 +398,16 @@
 
   /* laptops: a slimmer title so the room gets the height */
   @media (min-width:700px) and (max-height:1050px){
-    header{padding-top:7px}
-    .sign{padding:13px 20px 10px}
-    header h1{font-size:clamp(38px,3.9vw,54px); line-height:1; margin:-5px 0 4px}
-    header p{font-size:14px; margin-top:2px}
     .filters{padding-top:7px; padding-bottom:8px; gap:6px}
     .chip{padding:4px 8px}
   }
   /* phones: one-line title and one swipeable row of categories, so the room is the main thing */
   @media (max-width:699px){
-    header{padding:6px 6px 0}
-    .sign{padding:15px 8px 11px}
-    header h1{font-size:min(8.3vw,56px); white-space:nowrap; padding-left:0; padding-right:0}
-    header p{font-size:12.5px; line-height:1.35; margin-top:4px; min-height:2.7em; text-wrap:balance}
+    header{--ceil:76px}
+    .chandelier{height:calc(var(--ceil) * 1.7)}
     .filters{flex-wrap:nowrap; justify-content:flex-start; margin:0 -6px; padding:7px 34px 8px 14px; gap:6px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain}
     .filters::-webkit-scrollbar{display:none}
     .chip{flex:none; padding:9px 10px}
-    header::after{content:""; position:absolute; right:0; bottom:0; width:36px; height:46px; pointer-events:none; background:linear-gradient(90deg,transparent,#1b2840)}   /* hints that the row swipes */
   }
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
@@ -408,11 +416,12 @@
 <body>
 <div class="room">
   <header>
-    <div class="sign">
-      <h1>The JS Book Club Library</h1>
-      <p id="sub" aria-live="polite">Besties in life and in literature · filling these shelves together since January 2023</p>
-    </div>
-    <div class="filters" id="filters"></div>
+    <h1>The JS Book Club Library</h1>
+    <div class="sign"><canvas class="ceiling" aria-hidden="true"></canvas></div>
+    <div class="cornice"></div>
+    <svg class="chandelier" id="chandelier" viewBox="0 0 120 80" aria-hidden="true"></svg>
+    <p id="sub" aria-live="polite" hidden></p>
+    <div class="filters" id="filters" hidden></div>   <!-- the categories are off the page until they have a new home: remove "hidden" to bring them back -->
   </header>
   <div class="stage-wrap" id="stageWrap">
     <div class="stage" id="stage">
@@ -573,8 +582,8 @@ for (const [n, b] of Object.entries(LIB)) {
 
 
 /* ---------- a wall of IKEA BILLY bookcases (31 1/2 x 11 x 79 1/2 in) either side of the window; the books run on from shelf to shelf ---------- */
-const TOP = 0, FLOOR = 850, ARCH = 170, HEARTH = 307;
-const BILLY = {w:31.5, h:79.5}, UNIT_W = Math.round(FLOOR * BILLY.w / BILLY.h), PANEL = 8, KICK = 30, ROWS = 4, BACKPAD = 24;
+const TOP = 100, FLOOR = 850, ARCH = 170, HEARTH = 307;
+const BILLY = {w:31.5, h:79.5}, UNIT_W = Math.round((FLOOR - TOP) * BILLY.w / BILLY.h), PANEL = 8, KICK = 30, ROWS = 4, BACKPAD = 24;
 let G = {};
 /* exposed brick, as in an old New York walk-up: common bond (every sixth course is headers), weathered and uneven, pale crumbly mortar */
 function brickwork(){
@@ -596,11 +605,11 @@ function brickwork(){
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
   const SW = G.SW, winW = 400, winL = Math.round(SW / 2 - winW / 2);
-  G.winL = winL; G.winW = winW; G.winTop = TOP;
-  G.bayH = (FLOOR - PANEL - KICK) / ROWS - PANEL;
+  G.winL = winL; G.winW = winW; G.winTop = 0;
+  G.bayH = (FLOOR - TOP - PANEL - KICK) / ROWS - PANEL;
   G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
-  // as many whole units as fit, centred on their stretch of wall
-  G.units = G.sides.flatMap((S, si) => { const n = Math.max(1, Math.floor(S.w / UNIT_W)), x = S.x + (S.w - n * UNIT_W) / 2;
+  // as many whole units as fit with some brick left showing, centred on their stretch of wall
+  G.units = G.sides.flatMap((S, si) => { const n = Math.max(1, Math.floor((S.w - 100) / UNIT_W)), x = S.x + (S.w - n * UNIT_W) / 2;
     return Array.from({length:n}, (_, i) => ({si, x:x + i * UNIT_W})); });
   const wall = document.querySelector(".wall"); wall.style.height = FLOOR + "px";
   if (!wall.style.getPropertyValue("--brick")) wall.style.setProperty("--brick", brickwork());
@@ -694,9 +703,9 @@ function layCarpet(){
 }
 
 function fillShelves(){
-  const frame = BACKPAD, inner = UNIT_W - 2 * PANEL, DIV = 32;   // DIV: a year divider with its margins
+  const frame = BACKPAD, inner = UNIT_W - 2 * PANEL, DIV = 27;   // DIV: a year divider with its margins
   const tallest = Math.max(...Object.values(LIB).map(b => b.dims[1]));
-  const PX = (G.bayH - 22) / tallest;   // books as big as the shelf height allows
+  const PX = (G.bayH - 27) / tallest;   // books as big as the shelf height allows
   const bw = k => LIB[k].dims[2] * PX + (LIB[k].hc ? 2 : 0);
 
   const dress = k => {
@@ -909,13 +918,21 @@ function drawScene(){
 
   }
 
-  // table lamp on the sill: click it to switch the room to moonlight
-  decor.insertAdjacentHTML("beforeend", `<button class="lamp" type="button" aria-label="Lamp" aria-pressed="${!room.classList.contains("dark")}" style="left:${G.winL + 40}px;top:${G.sillTop - 109}px"><span class="lamptag" aria-hidden="true">${lampText()}</span><svg width="96" height="112" viewBox="0 0 70 82">
-    <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".5" stop-color="#ffc060" stop-opacity=".2"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient></defs>
-    <circle class="halo" cx="35" cy="28" r="120" fill="url(#halo)"/>
-    <rect x="32" y="40" width="6" height="30" fill="#c9963a"/><g class="chain"><g class="cord"><path d="M53 38 v24" stroke="#f0cf7c" stroke-width="1.8" stroke-dasharray="2.2 1.3"/><circle class="bead" cx="53" cy="65" r="7" fill="#ffd27a" opacity=".55"/><circle cx="53" cy="65" r="3.6" fill="#ffe9a8" stroke="#a87a2a" stroke-width=".8"/></g></g>
-    <path class="shade" d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/>
-    <ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></button>`);
+  // a floor lamp in each corner, against the brick and behind the plants: pull either chain to switch the whole room to moonlight
+  const strip = G.units[0].x, LH_ = G.SW < 1400 ? 392 : 524, LW = 128, lampX = Math.max(G.SW < 1400 ? 60 : 68, strip * .62);   // on the strip of brick, straight behind the plant
+  for (const side of ["left", "right"]) { const M = LW / 2, B = LH_ - 6, cx = side === "left" ? M + 34 : M - 34;   // the chain hangs on the side nearer the room
+    const pleats = Array.from({length:13}, (_, i) => { const t = (i + .5) / 13 * 2 - 1, q = Math.sin(t * 1.45); return `M${(M + q * 37).toFixed(1)} 4L${(M + q * 60).toFixed(1)} 86`; }).join("");
+    decor.insertAdjacentHTML("beforeend", `<button class="lamp ${side}" type="button" aria-label="Floor lamp, ${side}" aria-pressed="${!room.classList.contains("dark")}" style="left:${(side === "left" ? lampX : G.SW - lampX) - M}px;top:${FLOOR + 5 - LH_}px;width:${LW}px;height:${LH_}px"><span class="lamptag" aria-hidden="true">${lampText()}</span><svg width="${LW}" height="${LH_}" viewBox="0 0 ${LW} ${LH_}"><defs>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset=".45" stop-color="#ffc060" stop-opacity=".2"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient>
+      <filter id="softbeam" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter><linearGradient id="beamdown" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffdc94" stop-opacity=".42"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></linearGradient><linearGradient id="beamup" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#ffdc94" stop-opacity=".5"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></linearGradient>
+      <linearGradient id="linen" x1="0" x2="1"><stop offset="0" stop-color="#c98f45"/><stop offset=".28" stop-color="#f9d38a"/><stop offset=".5" stop-color="#fff0c2"/><stop offset=".72" stop-color="#f9d38a"/><stop offset="1" stop-color="#bd8038"/></linearGradient>
+      <linearGradient id="pole" x1="0" x2="1"><stop offset="0" stop-color="#5c3f10"/><stop offset=".4" stop-color="#f3d48c"/><stop offset="1" stop-color="#6e4c14"/></linearGradient></defs>
+      <g class="halo"><circle cx="${M}" cy="50" r="190" fill="url(#halo)"/><g filter="url(#softbeam)"><path d="M${M - 60} 88H${M + 60}L${M + 104} 270H${M - 104}z" fill="url(#beamdown)"/><path d="M${M - 37} 2H${M + 37}L${M + 66} -96H${M - 66}z" fill="url(#beamup)"/></g></g>
+      <g class="brasswork"><ellipse cx="${M + 4}" cy="${B + 1}" rx="42" ry="7" fill="#000" opacity=".45"/><path d="M${M - 34} ${B - 3}Q${M - 30} ${B - 11} ${M - 8} ${B - 14}L${M - 4} ${B - 22}H${M + 4}L${M + 8} ${B - 14}Q${M + 30} ${B - 11} ${M + 34} ${B - 3}Q${M} ${B + 5} ${M - 34} ${B - 3}z" fill="url(#pole)"/><rect x="${M - 2.6}" y="80" width="5.2" height="${B - 100}" fill="url(#pole)"/>
+        ${[.3, .62].map(t => `<ellipse cx="${M}" cy="${(80 + (B - 100) * t).toFixed(0)}" rx="5.500" ry="4" fill="url(#pole)"/>`).join("")}<path d="M${M - 3} -7h6l-1 9h-4z" fill="url(#pole)"/><circle cx="${M}" cy="-9" r="3.400" fill="url(#pole)"/></g>
+      <g class="chain"><g class="cord"><path d="M${cx} 82v26" stroke="#f0cf7c" stroke-width="2" stroke-dasharray="2.200 1.400"/><circle class="bead" cx="${cx}" cy="112" r="9" fill="#ffd27a" opacity=".55"/><circle cx="${cx}" cy="112" r="4.800" fill="#ffe9a8" stroke="#a87a2a"/></g></g>
+      <path class="shade" d="M${M - 38} 2Q${M} 7 ${M + 38} 2L${M + 62} 85Q${M} 95 ${M - 62} 85z" fill="url(#linen)"/><path d="${pleats}" stroke="#8a5a22" stroke-opacity=".28" stroke-width="1.400"/><path d="M${M - 38} 3Q${M} 8 ${M + 38} 3M${M - 61} 83Q${M} 93 ${M + 61} 83" stroke="#a8742f" stroke-width="3" fill="none"/>
+      <path class="hit" d="M${M - 40} -14H${M + 40}L${M + 66} 92H${cx + 24}V136H${cx - 24}V92H${M - 66}z" fill="none"/></svg></button>`); }
 
   drawPlants(decor); drawHearth(decor); drawCat(decor); drawGram(decor);
 
@@ -1021,14 +1038,63 @@ function drawPlants(decor){
   G.sides.forEach((S, si) => { const U = G.units.filter(u => u.si === si), gap = U[0].x - S.x;
     const k = Math.max(.5, Math.min(1.25, gap / 70)), mid = gap / 2, L = S.x + mid, R = S.x + S.w - mid, [out, inn] = si ? [R, L] : [L, R];
     if (gap >= 24) {
-    tapestry(inn, 64, Math.min(1.2, gap / 106), si ? "chevron" : "diamond");
-    hang(out, si ? 40 : 110, k, si ? "pothos" : "pearls", si ? "clay" : "cream", si ? 260 : 210); }
+    tapestry(inn, 64, Math.min(.95, gap / 106), si ? "chevron" : "diamond");
+    const hy = si ? 28 : 44, room_ = (FLOOR - (G.SW < 1400 ? 392 : 524) - 14 - hy) / k - 72;   // trailing no lower than the lamp
+    hang(out, hy, k, si ? "pothos" : "pearls", si ? "clay" : "cream", Math.min(si ? 260 : 210, room_)); }
     // on the floor: one either side of the hearth, and a tall one in each corner
     const edge = si ? G.SW : 0, d = si ? -1 : 1, z = G.SW < 1400 ? .82 : 1;
     if (gap >= 48) stand(inn + d * 2, FLOOR + 12, Math.min(1.05, gap / 78), si ? "monstera" : "snake", si ? "basket" : "cream");
     stand(edge + d * 72 * z, FLOOR + 34, z, si ? "palm" : "fiddle", si ? "navy" : "basket");
   });
 }
+
+/* ---------- the ceiling: pressed tin panels seen in perspective, every ridge lit by the chandelier ---------- */
+const MOUNT = .3;   // where the chandelier's chain meets the ceiling, as a share of the ceiling's height on screen
+function layCeiling(){
+  const out = document.querySelector(".ceiling"), W = innerWidth, H = out.parentElement.clientHeight, res = Math.min(2, devicePixelRatio || 1, 3200 / W), key = [W, H, res].join();
+  if (out.dataset.key === key) return; out.dataset.key = key;
+  const ow = out.width = Math.round(W * res), oh = out.height = Math.round(H * res);
+  const near = 1.3, far = H * 12, tile = H * .86;   // near: how much larger the panels overhead look; far: distance to the wall
+  const bump = (d, at, w) => { const q = (d - at) / w; return Math.exp(-q * q); };
+  // one embossed panel as a height map, then its slopes
+  const N = 256, hgt = (x, y) => { x = ((x % 1) + 1) % 1; y = ((y % 1) + 1) % 1; const e = Math.min(x, 1 - x, y, 1 - y), dx = x - .5, dy = y - .5, p = Math.hypot(dx, dy), a = Math.atan2(dy, dx), cx = .5 - Math.abs(dx), cy = .5 - Math.abs(dy);
+    return bump(e, .045, .022) + .55 * bump(e, .115, .014) - 1.1 * bump(e, 0, .008) + .9 * bump(p, .285, .022) + .5 * bump(p, .235, .01)
+      + (.5 + .5 * Math.cos(a * 8)) * bump(p, .15, .055) * 1.1 + 1.1 * bump(p, 0, .045) + .8 * bump(Math.hypot(cx - .2, cy - .2), 0, .03) + .5 * bump(Math.hypot(cx - .2, cy - .2), .065, .014) * (.6 + .4 * Math.cos(Math.atan2(cy - .2, cx - .2) * 6)); };
+  const hm = new Float32Array(N * N), gx = new Float32Array(N * N), gy = new Float32Array(N * N), dirt = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) hm[y * N + x] = hgt((x + .5) / N, (y + .5) / N);
+  const E = 2, slant = 3.4 * N / 128 / E;   // slopes are taken over a couple of cells, whatever the map's resolution
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const q = y * N + x; gx[q] = (hm[y * N + (x + E) % N] - hm[y * N + (x - E + N) % N]) * slant; gy[q] = (hm[(y + E) % N * N + x] - hm[(y - E + N) % N * N + x]) * slant; dirt[q] = .8 + .2 * Math.min(1, Math.max(0, hm[q] + .35)); }
+  // the plaster rose the chandelier hangs from
+  const rose = (p, a) => 1.3 * bump(p, .96, .035) + .7 * bump(p, .87, .02) + (.5 + .5 * Math.cos(a * 16)) * bump(p, .66, .11) * 1.4 + .9 * bump(p, .47, .03) + (.5 + .5 * Math.cos(a * 8)) * bump(p, .3, .1) * 1.2;
+  const depth = y => { const k = 1 + (near - 1) * (1 - y); return [k, far * (1 - 1 / k)]; };
+  const lt = depth(MOUNT)[1], R = tile * .8, lamp = H * .75, reach = Math.max(W * .3, H * 3), g = out.getContext("2d"), im = g.createImageData(ow, oh), px = im.data;
+  let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const S = res > 1.4 ? 2 : 3;
+  for (let y = 0, o = 0; y < oh; y++) { const rows = Array.from({length:S}, (_, q) => depth((y + (q + .5) / S) / oh)), mid = rows[S >> 1], wall = Math.min(1, .35 + mid[1] / (tile * 1.1));
+    for (let x = 0; x < ow; x++, o += 4) { let sum = 0, shine = 0;
+      for (let q = 0; q < S; q++) { const [k, t] = rows[q], u = ((x + (q + .5) / S) / res - W / 2) / k, du = -u, dt = lt - t; let nx, ny, soil = 1; const p = Math.hypot(du, dt) / R;
+        if (p < 1.04) { const a = Math.atan2(-dt, u), e = .012, slope = (rose(p + e, a) - rose(p - e, a)) * 1.5, turn = p > .05 ? (rose(p, a + .03) - rose(p, a - .03)) * .5 / p : 0; nx = slope * Math.cos(a) - turn * Math.sin(a); ny = slope * Math.sin(a) + turn * Math.cos(a); }
+        else { const X = (((u / tile + .5) % 1) + 1) % 1 * N | 0, Y = (((t - lt) / tile + .5) % 1 + 1) % 1 * N | 0, i = Y * N + X; nx = gx[i]; ny = gy[i]; soil = dirt[i]; }
+        const d = Math.sqrt(du * du + dt * dt + lamp * lamp), n = Math.sqrt(nx * nx + ny * ny + 1), dot = Math.max(0, (-nx * du - ny * dt + lamp) / (d * n)), fall = 1 / (1 + (d * d) / (reach * reach));
+        // light bounced up from the room fills the shadows a little
+        sum += (dot * 1.15 * fall + .13 + .16 * fall + .05 * ny / n) * soil; shine += Math.pow(dot, 14) * fall; }
+      const L = sum / S * wall * (.975 + rnd() * .05), G = shine / S * 34;
+      px[o] = 222 * L + G; px[o + 1] = 193 * L + G * .84; px[o + 2] = 150 * L + G * .58; px[o + 3] = 255; } }
+  g.putImageData(im, 0, 0);
+}
+
+/* ---------- the chandelier: a 3D model rendered once with its candles lit and once with them out; the glow and glints are drawn live on top ---------- */
+(function hangChandelier(){
+  const BULBS = [[109.8, 31.2, 1.05], [93.2, 24.6, 1.13], [60.0, 21.8, 1.17], [26.8, 24.6, 1.13], [10.2, 31.2, 1.05], [14.5, 38.0, 0.96], [33.7, 42.8, 0.9], [60.0, 44.5, 0.88], [86.3, 42.8, 0.9], [105.5, 38.0, 0.96], [69.4, 12.1, 1.08], [36.2, 15.2, 1.05], [38.4, 23.9, 0.95], [68.0, 26.3, 0.93], [88.0, 19.7, 1.0]];   // where each flame sits in the picture, and how near it is
+  const GLINTS = [[61.7, 64.7], [86.0, 28.9], [104.0, 48.6], [68.2, 18.1], [32.6, 25.6], [54.1, 38.0], [53.0, 53.9], [57.0, 16.3], [15.1, 45.0], [70.6, 34.7], [47.2, 22.9], [39.4, 48.4], [68.4, 54.3], [80.5, 48.5]];   // the brightest facets
+  document.getElementById("chandelier").innerHTML = `<defs>
+      <radialGradient id="bulb"><stop offset="0" stop-color="#fff3cf" stop-opacity=".95"/><stop offset=".16" stop-color="#ffdc96" stop-opacity=".5"/><stop offset=".45" stop-color="#ffbb60" stop-opacity=".15"/><stop offset="1" stop-color="#ffb658" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aura"><stop offset="0" stop-color="#ffdb98" stop-opacity=".42"/><stop offset=".5" stop-color="#ffbe6a" stop-opacity=".14"/><stop offset="1" stop-color="#ffae55" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glint"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff6de" stop-opacity=".55"/><stop offset="1" stop-color="#fff0cc" stop-opacity="0"/></radialGradient></defs>
+    <ellipse class="lit" cx="60" cy="34" rx="100" ry="46" fill="url(#aura)"/>
+    <image class="unlit" href="chandelier-dark.webp" width="120" height="80"/><image class="lit" href="chandelier-lit.webp" width="120" height="80"/>
+    <g class="lit">${BULBS.map(([x, y, k], i) => `<circle class="halo" style="animation-delay:-${(i * .73 % 3.4).toFixed(2)}s" cx="${x}" cy="${y}" r="${(8.5 * k).toFixed(1)}" fill="url(#bulb)"/>`).join("")}
+      ${GLINTS.map(([x, y], i) => `<g class="spark" style="animation-delay:-${(i * 1.37 % 4).toFixed(2)}s" fill="url(#glint)"><circle cx="${x}" cy="${y}" r="1.1"/><ellipse cx="${x}" cy="${y}" rx="2.6" ry=".16"/><ellipse cx="${x}" cy="${y}" rx=".16" ry="2.6"/></g>`).join("")}</g>`;
+})();
 
 /* ---------- the hearth ---------- */
 function drawHearth(decor){
@@ -1145,6 +1211,7 @@ function rollLadder(x, jump){
 function render(){
   E = now(); room.dataset.time = E.time;
   // the whole room, floor included, fits the window without scrolling (down to a readable minimum)
+  layCeiling();
   const left = innerHeight - document.querySelector("header").offsetHeight;
   const s = Math.min(1, innerWidth / 1200, Math.max(.5, left / (FLOOR + 120)));
   G.SW = innerWidth / s;
@@ -1171,7 +1238,7 @@ addEventListener("resize", () => {
 setInterval(() => { const n = now(); if (n.time !== E.time || n.month !== E.month) { render(); sound.weather(); } }, 60000);
 
 /* ---------- depth: distant things follow you, near things slide the other way ---------- */
-const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".gram", -6], [".ladder", -5], [".cat", -5]];
+const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".gram", -6], [".ladder", -5], [".cat", -5]];
 const eye = {x:0, y:0, tx:0, ty:0, raf:0};
 function look(){
   eye.x += (eye.tx - eye.x) * .09; eye.y += (eye.ty - eye.y) * .09;
@@ -1188,8 +1255,7 @@ addEventListener("mousemove", e => {
 document.getElementById("decor").addEventListener("click", e => {
   const lamp = e.target.closest(".lamp"); if (!lamp) return;
   const dark = room.classList.toggle("dark");
-  lamp.setAttribute("aria-pressed", !dark);
-  lamp.querySelector(".lamptag").textContent = lampText();
+  document.querySelectorAll(".lamp").forEach(l => { l.setAttribute("aria-pressed", !dark); l.querySelector(".lamptag").textContent = lampText(); });
   if (!dark) room.classList.add("knowslamp");   // off and on again: they've got it, so the tag now only shows on hover
   if (!calm.matches) lamp.querySelector(".chain").animate([{transform:"none"}, {transform:"translateY(9px)", offset:.35}, {transform:"translateY(-2px)", offset:.7}, {transform:"none"}], {duration:380, easing:"ease-out"});
 });
