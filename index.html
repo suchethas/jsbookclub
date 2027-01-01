@@ -42,10 +42,7 @@
   /* ================= STAGE (drawn 970 tall, scaled to fit) ================= */
   .stage-wrap{position:relative; width:100%; overflow:hidden}
   .stage{position:absolute; left:0; top:0; width:1400px; height:970px; transform-origin:top left; transform:scale(var(--s,1))}
-  .floor{position:absolute; left:0; right:0; bottom:0; height:122px; overflow:hidden; background:linear-gradient(180deg,#6b4a33,#3a261b 60%,#170d18)}
-  .floor svg,.rug svg{display:block; position:absolute; left:0; top:0}
-  .floor::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.6), transparent 40px, transparent 62%, #170d18)}
-  .rug{position:absolute; left:0; right:0; bottom:0; height:122px}
+  .rug{position:absolute; left:0; bottom:0; display:block; background:#3a1218}
 
   /* window: built into the bookcase, same wood, arched */
   .window{position:absolute;
@@ -168,12 +165,13 @@
   .room:not([data-time=night]) .moonlight{opacity:.35}
 
   /* lamp off: everything falls to moonlight except the fairy lights and the current read */
-  .floor,.rug,.sill,.board,.plinth,.rail,.wreath{transition:filter .8s}
+  .rug,.sill,.board,.plinth,.rail,.wreath{transition:filter .8s}
   .ladder{transition:filter .8s, transform 1.1s cubic-bezier(.45,.05,.25,1)}
   .case,.back{transition:box-shadow .8s}
-  .dark .floor,.dark .rug,.dark .sill,.dark .plinth,.dark .rail,.dark .ladder,.dark .wreath{filter:brightness(.42) saturate(.75)}
+  .dark .rug,.dark .sill,.dark .plinth,.dark .rail,.dark .ladder,.dark .wreath{filter:brightness(.42) saturate(.75)}
   .dark .board{filter:brightness(.5) saturate(.7)}
-  .dark .case{box-shadow:0 30px 50px -10px rgba(0,0,0,.6), inset 0 0 0 1500px rgba(10,10,34,.62)}
+  .dark .case{box-shadow:0 10px 22px rgba(0,0,0,.6), inset 0 0 0 1500px rgba(10,10,34,.62)}
+  .dark .case::before{filter:brightness(.5) saturate(.7)}
   .dark .window,.dark header{box-shadow:inset 0 0 0 1500px rgba(10,10,34,.62)}
   .dark .filters{box-shadow:0 6px 12px rgba(0,0,0,.5), inset 0 0 0 1500px rgba(10,10,34,.55)}
   .dark .sign{box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 0 0 0 1500px rgba(8,9,30,.62)}
@@ -199,32 +197,37 @@
   .dark .lamp .shade{fill:#5b4a4c}
 
   /* ================= BOOKCASES ================= */
-  .case-wrap{position:absolute}
-  .crown{height:24px; margin:0 -8px; position:relative; z-index:2;
-    background:linear-gradient(180deg,#354a6d 0,#2a3b58 35%,#1b2840 36%,#2a3b58 60%,#1a2740 100%);
-    border-radius:2px 2px 0 0; box-shadow:0 8px 12px rgba(0,0,0,.45)}
-  .plinth{height:26px; margin:0; position:relative; z-index:2;
-    background:linear-gradient(180deg,#2a3b58,#1b2840 25%,#1a2740 70%,#0c1424);
-    box-shadow:0 12px 14px rgba(0,0,0,.55)}
-  .case{position:relative; padding:10px 10px 0; display:grid; column-gap:10px;
-    background:linear-gradient(90deg,var(--wood-d),var(--wood) 4%,var(--wood-l) 50%,var(--wood) 96%,var(--wood-d));
-    box-shadow:0 30px 50px -10px rgba(0,0,0,.6)}
+  /* IKEA BILLY units, 31 1/2 x 11 x 79 1/2 in, standing side by side: flat panels, thin shelves between the sides, recessed kickboard */
+  .wall{position:absolute; left:0; right:0; top:0; transition:filter .8s;
+    background:radial-gradient(ellipse 55% 85% at 50% 62%,rgba(255,190,120,.16),rgba(20,8,8,.18) 60%,rgba(15,6,8,.5)), var(--brick)}
+  .wall::after{content:""; position:absolute; left:0; right:0; bottom:0; height:30px; background:linear-gradient(180deg,#5b7299 0 2px,var(--wood-l) 3px,var(--wood) 26px,#111b2e); box-shadow:0 -3px 6px rgba(0,0,0,.45)}
+  .plant{position:absolute; z-index:3; pointer-events:none; overflow:visible; transition:filter .8s; filter:drop-shadow(5px 7px 4px rgba(0,0,0,.45))}
+  .plant .swing{transform-origin:0 12px; animation:hang 7s ease-in-out infinite alternate}
+  @keyframes hang{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+  .tapestry{position:absolute; z-index:3; pointer-events:none; overflow:visible; transition:filter .8s; filter:drop-shadow(4px 7px 5px rgba(0,0,0,.5))}
+  .dark .tapestry{filter:brightness(.4) saturate(.7)}
+  .dark .plant{filter:brightness(.38) saturate(.7)}
+  .dark .wall{filter:brightness(.3) saturate(.7) hue-rotate(-20deg)}
+  .case{position:absolute; display:flex; flex-direction:column; border-radius:1px;
+    background:linear-gradient(90deg,#4a628a 0 1px,var(--wood-l) 2px,var(--wood) 6px,#1f2e49 8px,#1f2e49 calc(100% - 8px),var(--wood) calc(100% - 6px),var(--wood-l) calc(100% - 2px),#111b2e);
+    box-shadow:0 10px 22px rgba(0,0,0,.5)}
+  .case::before{content:""; position:absolute; left:0; right:0; top:0; height:8px; background:linear-gradient(180deg,#5b7299 0 1px,var(--wood-l) 2px,var(--wood))}
+  .plinth{flex:1; margin:0 1px; background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 10px),#1d2b46}
   .bay{display:flex; flex-direction:column}
-  .shelfrow{display:flex; column-gap:10px}
-  .back{position:relative; display:flex; align-items:flex-end; gap:1px; padding:12px 8px 0;
-    background:linear-gradient(90deg,#121c30,#1a2740 20%,#1a2740 80%,#121c30);
-    box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.75), inset 12px 0 16px -6px rgba(0,0,0,.6), inset -12px 0 16px -6px rgba(0,0,0,.6)}
+  /* the inner sides show their rows of shelf-pin holes */
+  .back{position:relative; display:flex; align-items:flex-end; gap:1px; padding:10px 12px 0;
+    background:radial-gradient(circle at 5px 8px,#070c17 0 1.1px,transparent 1.7px) 0 0/10px 16px repeat-y,
+      radial-gradient(circle at 5px 8px,#070c17 0 1.1px,transparent 1.7px) 100% 0/10px 16px repeat-y,
+      linear-gradient(90deg,#30435f,#22314c) 0 0/10px 100% no-repeat, linear-gradient(270deg,#30435f,#22314c) 100% 0/10px 100% no-repeat,
+      linear-gradient(90deg,#121c30,#1a2740 20%,#1a2740 80%,#121c30);
+    box-shadow:inset 0 18px 22px -6px rgba(0,0,0,.6)}
   /* light strip under the board above: bright over books, barely on over empty shelves */
   .back::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.3; transition:opacity .8s;
     background:linear-gradient(180deg, #ffe2a6 0 2px, rgba(255,205,125,.55) 3px, transparent 16px),
       radial-gradient(ellipse 85% 105% at 50% 0, rgba(255,186,96,.62), rgba(255,160,80,.24) 48%, transparent 100%)}
   .back.lit::before{opacity:1}
   .back::after{content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:linear-gradient(0deg,rgba(0,0,0,.55),transparent); pointer-events:none}
-  .board{position:relative; height:16px; margin:0 -10px; z-index:2;
-    background:linear-gradient(180deg,#5b7299 0 2px,#354a6d 3px,#2a3b58 60%,#1a2740)}
-  .plate{position:absolute; left:50%; top:2px; transform:translateX(-50%); padding:0 10px; line-height:11px; white-space:nowrap;
-    background:linear-gradient(180deg,#f5dc93,#c9a24a 45%,#a07a2a 55%,#d8b562); border-radius:2px;
-    box-shadow:0 1px 2px rgba(0,0,0,.6); font:700 8.5px Cinzel,serif; letter-spacing:.18em; color:#4a330b}
+  .board{position:relative; height:8px; z-index:2; background:linear-gradient(180deg,#5b7299 0 1.5px,#354a6d 2px,#2a3b58)}
 
   /* ================= SPINES ================= */
   .spine{position:relative; flex:none; cursor:pointer; border:0; padding:0; background:none;
@@ -249,10 +252,15 @@
   .spine.lean{transform-origin:bottom left; transform:rotate(var(--lean,-6deg)); margin-left:var(--lm,0px)}
   .spine.lean:hover{transform:rotate(var(--lean,-6deg)) translateY(-10px)}
   .back{justify-content:flex-start}
-  .ydiv{flex:none; position:relative; width:9px; align-self:flex-end; border-radius:1px;
-    background:linear-gradient(90deg,#1c3a28,#2e5a3e 50%,#1c3a28); box-shadow:1px 0 2px rgba(0,0,0,.5)}
-  .ydiv span{position:absolute; top:-15px; left:50%; transform:translateX(-50%); padding:2px 5px 3px; border-radius:3px 3px 0 0;
-    background:linear-gradient(180deg,#f5dc93,#c9a24a 60%,#a98330); color:#3e2a06; font:700 9px Cinzel,serif; letter-spacing:.06em; box-shadow:0 -1px 2px rgba(0,0,0,.4); z-index:3}
+  /* red painted-wood partitions, wedged from shelf to shelf, mark where each year begins: a flat front edge, and the side running back into the shelf */
+  .ydiv{flex:none; position:relative; align-self:flex-end; width:26px; margin:0 3px 0 2px; z-index:1;
+    background:var(--grain-v), linear-gradient(90deg,#c3242c 0 17px,#5e0c11 17px,#8a141a 18px,#4a080c); background-size:180px 420px,auto;
+    box-shadow:inset 0 9px 8px -4px rgba(0,0,0,.45), inset 0 -5px 5px -3px rgba(0,0,0,.45), inset 1px 0 0 rgba(255,150,140,.45), 4px 0 7px rgba(0,0,0,.5)}
+  .ydiv span{position:absolute; left:1.5px; top:50%; width:14px; padding:9px 0; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl;
+    font:700 12.5px/1 Cinzel,serif; letter-spacing:.1em; color:#3e2a06; border-radius:1.5px;
+    background:radial-gradient(circle at 50% 4px,#5c3f10 0 1.2px,transparent 1.6px), radial-gradient(circle at 50% calc(100% - 4px),#5c3f10 0 1.2px,transparent 1.6px), linear-gradient(160deg,#f8e3a2,#d5ae55 55%,#b98f36);
+    box-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .dark .ydiv{filter:brightness(.5) saturate(.8)}
   .back > .bookend{flex:none; align-self:flex-end; width:7px; height:120px; margin-left:1px; border-radius:2px 2px 0 0;
     background:linear-gradient(90deg,#2b2b2b,#6a6a6a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5); position:relative}
   .back > .bookend::after{content:""; position:absolute; bottom:0; left:0; width:34px; height:5px; background:linear-gradient(180deg,#5a5a5a,#2b2b2b); border-radius:0 2px 0 0}
@@ -283,7 +291,7 @@
   @keyframes mote{0%{opacity:0; transform:none}20%{opacity:.75}75%{opacity:.5}100%{opacity:0; transform:translate(var(--dx), var(--dy))}}
   .spine.cur .face{box-shadow:0 0 0 1.5px #ffd27a, 0 0 16px 4px rgba(255,210,122,.55); animation:nowglow 2.6s ease-in-out infinite}
   @keyframes nowglow{50%{box-shadow:0 0 0 1.5px #ffe6a8, 0 0 26px 8px rgba(255,210,122,.8)}}
-  .nowtag{position:absolute; top:22px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:6px 14px 6px 24px; white-space:nowrap; z-index:3;
+  .nowtag{position:absolute; top:15px; transform:translateX(-50%) rotate(-3deg); transform-origin:top center; padding:6px 14px 6px 24px; white-space:nowrap; z-index:3;
     background:#f3e9d6; color:#8e1218; border-radius:2px 8px 8px 2px; box-shadow:0 3px 6px rgba(0,0,0,.5); font:700 17px Cinzel,serif; letter-spacing:.1em;
     animation:sway 4s ease-in-out infinite}
   .nowtag::before{content:""; position:absolute; left:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#2c1a2a}
@@ -311,10 +319,6 @@
   .spine.lean{transform-origin:bottom left; transform:rotate(var(--lean,-6deg)); margin-left:var(--lm,0px)}
   .spine.lean:hover{transform:rotate(var(--lean,-6deg)) translateY(-8px)}
   .spine:hover,.spine:focus-visible{transform:translateY(-8px)}
-  .ydiv{flex:none; position:relative; width:7px; align-self:flex-end; border-radius:1px;
-    background:linear-gradient(90deg,#1c3a28,#2e5a3e 50%,#1c3a28); box-shadow:1px 0 2px rgba(0,0,0,.5)}
-  .ydiv span{position:absolute; top:-13px; left:50%; transform:translateX(-50%); padding:1px 4px 2px; border-radius:3px 3px 0 0;
-    background:linear-gradient(180deg,#f5dc93,#c9a24a 60%,#a98330); color:#3e2a06; font:700 8px Cinzel,serif; letter-spacing:.04em; box-shadow:0 -1px 2px rgba(0,0,0,.4); z-index:3}
   .bookend{flex:none; align-self:flex-end; width:6px; height:90px; margin-left:1px; border-radius:2px 2px 0 0; position:relative;
     background:linear-gradient(90deg,#2b2b2b,#7a7a7a 45%,#2b2b2b); box-shadow:2px 0 3px rgba(0,0,0,.5)}
   .bookend::after{content:""; position:absolute; bottom:0; left:0; width:26px; height:4px; background:linear-gradient(180deg,#6a6a6a,#2b2b2b); border-radius:0 2px 0 0}
@@ -412,9 +416,10 @@
   </header>
   <div class="stage-wrap" id="stageWrap">
     <div class="stage" id="stage">
+      <div class="wall"></div>
       <div class="window"><div class="glass" id="glass"><div class="moon"></div><div class="ground"></div></div><div class="mullions"></div><div class="drapes" id="drapes"></div></div>
       <div class="sill"></div>
-      <div class="floor"></div><div class="rug"></div>
+      <canvas class="rug" aria-hidden="true"></canvas>
       <div id="cases"></div>
       <div id="decor"></div>
       <div class="moonlight"></div><div class="firelight"><i></i></div>
@@ -567,67 +572,132 @@ for (const [n, b] of Object.entries(LIB)) {
 }
 
 
-/* ---------- one continuous wall of bookcases; every year gets its own compartment, cut to fit its books ---------- */
-const TOP = 0, FLOOR = 850, ARCH = 170, PLINTH = 26, BOARD = 16, PAD = 10, GAP = 10, BACKPAD = 16, ROWS = 3;
+/* ---------- a wall of IKEA BILLY bookcases (31 1/2 x 11 x 79 1/2 in) either side of the window; the books run on from shelf to shelf ---------- */
+const TOP = 0, FLOOR = 850, ARCH = 170, HEARTH = 307;
+const BILLY = {w:31.5, h:79.5}, UNIT_W = Math.round(FLOOR * BILLY.w / BILLY.h), PANEL = 8, KICK = 30, ROWS = 4, BACKPAD = 24;
 let G = {};
+/* exposed brick, as in an old New York walk-up: common bond (every sixth course is headers), weathered and uneven, pale crumbly mortar */
+function brickwork(){
+  let n = 11; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const W = 512, CH = 21, ROWS_ = 24, H = CH * ROWS_, tones = ["#9a4a35","#8b3f2f","#a65a40","#7d3a2e","#94503c","#b06a4c","#6f332b","#9d5540","#874536"];
+  let b = "";
+  for (let y = 0; y < ROWS_; y++) {
+    const head = y % 6 === 5, w = head ? 32 : 64, off = head ? 16 : y % 2 ? 32 : 0;
+    for (let x = 0; x < W / w; x++) {
+      const k = rnd(), fill = k > .96 ? "#40282a" : k > .92 ? "#bfa08c" : tones[Math.floor(rnd() * tones.length)];
+      const x0 = x * w + off + 1.5 + rnd(), y0 = y * CH + 1.5 + rnd() * .8, bw = w - 3.5 - rnd() * 1.2, bh = CH - 3.5 - rnd() * .8;
+      const one = dx => `<rect x="${(x0 + dx).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.8" fill="${fill}"/><path d="M${(x0 + dx + 1).toFixed(1)} ${(y0 + .7).toFixed(1)}h${(bw - 2).toFixed(1)}" stroke="#ffd9c0" stroke-opacity=".22"/><path d="M${(x0 + dx + 1).toFixed(1)} ${(y0 + bh).toFixed(1)}h${(bw - 1).toFixed(1)}" stroke="#1c0c0a" stroke-opacity=".55" stroke-width="1.4"/>`;
+      b += one(0) + (x0 + bw > W ? one(-W) : "");   // a brick cut by the edge carries on at the other side
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".35 .45" numOctaves="3" seed="8" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .04  0 0 0 0 .04  0 0 0 1.9 -.85"/></filter><filter id="w" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .82  0 0 0 0 .74  0 0 0 1.5 -.72"/></filter><rect width="${W}" height="${H}" fill="#8f7f72"/>${b}<rect width="${W}" height="${H}" filter="url(#w)" opacity=".4"/><rect width="${W}" height="${H}" filter="url(#g)" opacity=".75"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 function buildWall(){
   document.getElementById("cases").innerHTML = "";
   const SW = G.SW, winW = 400, winL = Math.round(SW / 2 - winW / 2);
   G.winL = winL; G.winW = winW; G.winTop = TOP;
-  G.bayH = (FLOOR - TOP - PAD - PLINTH) / ROWS - BOARD;
+  G.bayH = (FLOOR - PANEL - KICK) / ROWS - PANEL;
   G.sides = [{x:0, w:winL}, {x:winL + winW, w:SW - winL - winW}];
-  // the fireplace fills the bottom row under the window; the sill is its mantel
-  G.lowTop = TOP + (ROWS - 1) * (G.bayH + BOARD);
+  // as many whole units as fit, centred on their stretch of wall
+  G.units = G.sides.flatMap((S, si) => { const n = Math.max(1, Math.floor(S.w / UNIT_W)), x = S.x + (S.w - n * UNIT_W) / 2;
+    return Array.from({length:n}, (_, i) => ({si, x:x + i * UNIT_W})); });
+  const wall = document.querySelector(".wall"); wall.style.height = FLOOR + "px";
+  if (!wall.style.getPropertyValue("--brick")) wall.style.setProperty("--brick", brickwork());
+  // the fireplace stands under the window; the sill is its mantel
+  G.lowTop = FLOOR - HEARTH;
   G.sillTop = G.lowTop - 18;
   const win = document.querySelector(".window");
   win.style.cssText = `left:${winL}px;top:${G.winTop}px;width:${winW}px;height:${G.sillTop - G.winTop}px;--arch:${ARCH}px`;
   document.querySelector(".sill").style.cssText = `left:${winL - 10}px;top:${G.sillTop}px;width:${winW + 20}px;z-index:3`;
-  drawFloor();
+  layCarpet();
 }
 
-/* floorboards and rug share one vanishing point, straight below the window; the floor runs on to fill tall screens */
-function drawFloor(){
-  const W = G.SW, H = G.floorH, cx = W / 2, deep = H > 260, spread = deep ? 2 : 1 + .55 * H / 122;
-  let boards = "";
-  for (let k = -Math.ceil(W / 140); k <= W / 140; k++) {
-    const a = cx + k * 70, b = cx + k * 70 * spread;
-    if (k % 2) boards += `<path d="M${a} 0 L${b} ${H} L${cx + (k + 1) * 70 * spread} ${H} L${cx + (k + 1) * 70} 0z" fill="#fff" opacity=".035"/>`;
-    boards += `<path d="M${a} 0 L${b} ${H}" stroke="#140a14" stroke-width="1.6" opacity=".7"/>`;
-  }
-  const floor = document.querySelector(".floor"), rug = document.querySelector(".rug");
-  floor.style.height = rug.style.height = H + "px";
-  floor.innerHTML = `<svg width="${W}" height="${H}">${boards}</svg>`;
+/* a Persian carpet laid wall to wall. It is woven flat on a hidden canvas (pattern, then knots, dye bands and wear),
+   then laid down row by row in perspective; redrawn only when the room changes size */
+function layCarpet(){
+  const W = Math.ceil(G.SW), H = G.floorH, out = document.querySelector(".rug"), res = Math.min(2, 4000 / W, (innerWidth / G.SW) * (devicePixelRatio || 1));
+  const key = [W, H, res].join(); if (out.dataset.key === key) return; out.dataset.key = key;
+  const deep = H > 260, D = Math.round(H * (deep ? 1.35 : 2.5)), near = deep ? 1.35 : 1.16;   // D: real depth of the carpet; near: how much bigger its front edge looks
+  const flat = document.createElement("canvas"); flat.width = Math.round(W * res); flat.height = Math.round(D * res);
+  const c = flat.getContext("2d", {willReadFrequently:true}); c.scale(res, res);
+  const red = "#8c2a2b", wine = "#5f1a22", navy = "#1f2b4c", ivory = "#e2d2ae", gold = "#bd8f4c", rust = "#b4573a", blue = "#6d8ba1", sage = "#77805a";
+  const box = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  const shape = (x, y, rx, ry, n, amp, f, line) => { c.beginPath();
+    for (let i = 0; i <= 180; i++) { const a = i / 180 * Math.PI * 2, q = 1 - amp + amp * Math.abs(Math.cos(a * n / 2)); c.lineTo(x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q); }
+    c.fillStyle = f; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 2; c.stroke(); } };
+  const bloom = (x, y, R, a, b, m) => { for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; c.beginPath(); c.ellipse(x + Math.cos(t) * R * .6, y + Math.sin(t) * R * .6, R * .42, R * .27, t, 0, 7); c.fillStyle = i % 2 ? a : b; c.fill(); }
+    c.beginPath(); c.arc(x, y, R * .36, 0, 7); c.fillStyle = m; c.fill(); c.beginPath(); c.arc(x, y, R * .15, 0, 7); c.fillStyle = navy; c.fill(); };
+  const leaf = (x, y, a, L, f) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * .45, -L * .42, L, -L * .1); c.quadraticCurveTo(L * .5, L * .16, 0, 0); c.fillStyle = f; c.fill(); c.restore(); };
+  const palm = (x, y, R, a) => { c.save(); c.translate(x, y); c.rotate(a);
+    for (const [q, f] of [[1, ivory], [.78, rust], [.5, gold], [.26, navy]]) { c.beginPath(); c.moveTo(0, R * q); c.bezierCurveTo(-R * 1.05 * q, R * .5 * q, -R * .7 * q, -R * .6 * q, 0, -R * 1.15 * q); c.bezierCurveTo(R * .7 * q, -R * .6 * q, R * 1.05 * q, R * .5 * q, 0, R * q); c.fillStyle = f; c.fill(); } c.restore(); };
 
-  // u runs -1..1 across the rug, v runs 0..1 from the hearth towards you; q keeps the borders even on a deep rug
-  const y0 = deep ? 60 : 26, y1 = deep ? Math.min(H * .78, 480) : 112;
-  const half = deep ? Math.min(380, W * .46 / (1 + (spread - 1) * y1 / H))  : Math.max(248, Math.min(350, 248 + (G.SW - 1500) * .2)), q = deep ? Math.min(1, .6 * half / (y1 - y0)) : 1;
-  G.rugY = [y0, y1];
-  const pt = (u, v) => { const y = y0 + (y1 - y0) * (v * .72 + v * v * .28); return `${(cx + u * half * (1 + (spread - 1) * y / H)).toFixed(1)} ${y.toFixed(1)}`; };
-  const quad = (iu, iv, fill) => `<path d="M${pt(-1 + iu, iv * q)} L${pt(1 - iu, iv * q)} L${pt(1 - iu, 1 - iv * q)} L${pt(-1 + iu, 1 - iv * q)}z" fill="${fill}"/>`;
-  const gem = (u, v, du, dv, fill) => `<path d="M${pt(u - du, v)} L${pt(u, v - dv)} L${pt(u + du, v)} L${pt(u, v + dv)}z" fill="${fill}"/>`;
-  let r = quad(0, 0, "#3a1526") + quad(.012, .03, "#c9a24a") + quad(.022, .055, "#5a1f33") + quad(.1, .2, "#c9a24a") + quad(.108, .22, "#2b2350");
-  for (let i = -11; i <= 11; i++) for (const v of [.128 * q, 1 - .128 * q]) r += gem(i * .08, v, .026, .05 * q, i % 2 ? "#d9b566" : "#8a3a4a");
-  const sides = deep ? 5 : 3;
-  for (const u of [-.938, .938]) for (let i = 1; i <= sides; i++) r += gem(u, .1 + .8 * i / (sides + 1), .024, deep ? .045 : .07, "#d9b566");
-  const medal = (v, f) => gem(0, v, .5, .27 * f, "#c9a24a") + gem(0, v, .47, .245 * f, "#6e2a3e") + gem(0, v, .26, .15 * f, "#d9b566") + gem(0, v, .22, .12 * f, "#2b2350");
-  const spot = (u, v, f) => gem(u, v, .1, .14 * f, "#d9b566") + gem(u, v, .075, .1 * f, "#6e2a3e");
-  r += medal(.5, 1) + spot(-.7, .5, deep ? .75 : 1) + spot(.7, .5, deep ? .75 : 1);
-  let fringe = "";
-  for (let i = 0; i <= 90; i++) { const [x, y] = pt(-1 + i / 45, 1).split(" ").map(Number); fringe += `M${x} ${y} l${((i - 45) * .03).toFixed(1)} ${deep ? 14 : 6}`; }
-  rug.innerHTML = `<svg width="${W}" height="${H}" style="overflow:visible"><defs><linearGradient id="rugfall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".4" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
-    <path d="${fringe}" stroke="#d8c39a" stroke-width="1.5" opacity=".7"/><g style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))">${r}</g>${quad(0, 0, "url(#rugfall)")}</svg>`;
+  // field: a trellis of blossoms, each ringed by four curling leaves
+  const B = Math.min(84, D * .2), fx = B, fy = B, fw = W - 2 * B, fh = D - 2 * B, cx = W / 2, cy = D / 2, step = deep ? 62 : 44;
+  box(0, 0, W, D, red);
+  c.save(); c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+  const nx = Math.ceil(fw / step / 2) + 1, ny = Math.ceil(fh / step / 2) + 1;
+  c.strokeStyle = gold; c.globalAlpha = .55; c.lineWidth = 1.3;
+  for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) { const x = cx + i * step, y = cy + j * step; if ((i + j) % 2) continue;
+    c.beginPath(); c.moveTo(x - step, y); c.quadraticCurveTo(x - step * .3, y - step * .3, x, y - step); c.quadraticCurveTo(x + step * .3, y - step * .3, x + step, y); c.quadraticCurveTo(x + step * .3, y + step * .3, x, y + step); c.quadraticCurveTo(x - step * .3, y + step * .3, x - step, y); c.stroke(); }
+  c.globalAlpha = 1;
+  for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) { const x = cx + i * step, y = cy + j * step;
+    if ((i + j) % 2) { bloom(x, y, step * .2, blue, ivory, gold); continue; }
+    for (let q = 0; q < 4; q++) leaf(x + Math.cos(q * 1.571 + .5) * step * .2, y + Math.sin(q * 1.571 + .5) * step * .2, q * 1.571 + 1.25, step * .46, q % 2 ? sage : navy);
+    bloom(x, y, step * .27, ivory, rust, gold); }
+
+  // medallions along the room, and quarter medallions in the corners
+  const ry = fh * .43, rx = Math.min(ry * 1.55, fw * .34), count = Math.max(1, Math.round(fw / (rx * 3.1)) | 1), gap = fw / count;
+  const medal = (x, y, a, b) => {
+    shape(x, y, a * 1.06, b * 1.07, 16, .1, gold); shape(x, y, a, b, 16, .1, navy, ivory);
+    for (let i = 0; i < 16; i++) { const t = (i + .5) * Math.PI / 8; i % 2 ? bloom(x + Math.cos(t) * a * .76, y + Math.sin(t) * b * .76, b * .1, ivory, rust, gold) : leaf(x + Math.cos(t) * a * .7, y + Math.sin(t) * b * .7, t + .9, b * .24, sage); }
+    shape(x, y, a * .62, b * .62, 12, .12, rust, gold); shape(x, y, a * .5, b * .5, 12, .12, ivory, navy);
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; leaf(x + Math.cos(t) * a * .26, y + Math.sin(t) * b * .26, t + .3, b * .2, i % 2 ? red : blue); }
+    shape(x, y, a * .25, b * .25, 8, .2, red, gold); bloom(x, y, b * .15, ivory, gold, rust); };
+  for (let i = 0; i < count; i++) { const x = cx + (i - (count - 1) / 2) * gap;
+    if (i) { const m = x - gap / 2; shape(m, cy, rx * .2, ry * .3, 8, .2, navy, gold); bloom(m, cy, ry * .15, ivory, rust, gold); }
+    for (const d of [-1, 1]) { shape(x + d * rx * 1.19, cy, rx * .15, ry * .2, 6, .2, navy, ivory); bloom(x + d * rx * 1.19, cy, ry * .09, ivory, gold, rust); }
+    medal(x, cy, rx, ry); }
+  for (const x of [fx, fx + fw]) for (const y of [fy, fy + fh]) medal(x, y, rx * .8, ry * .72);
+  c.restore();
+
+  // border: guard stripes either side of a navy band of blossoms and palmettes on a winding vine
+  const stripe = (o, w, f) => { c.strokeStyle = f; c.lineWidth = w; c.strokeRect(o + w / 2, o + w / 2, W - 2 * o - w, D - 2 * o - w); };
+  stripe(0, B, navy); stripe(0, B * .06, wine); stripe(B * .06, B * .13, ivory); stripe(B * .19, B * .03, wine); stripe(B * .8, B * .03, wine); stripe(B * .83, B * .13, gold); stripe(B * .96, B * .05, wine);
+  const along = (o, pitch, draw) => { for (const [len, put] of [[W, (t, q) => [[t, o + q, 0], [t, D - o - q, Math.PI]]], [D, (t, q) => [[o + q, t, -Math.PI / 2], [W - o - q, t, Math.PI / 2]]]]) {
+    const n = Math.round((len - 2 * o) / pitch), p = (len - 2 * o) / n; for (let i = 0; i <= n; i++) put(o + i * p, 0).forEach(([x, y, a]) => draw(x, y, a, i, p)); } };
+  along(B * .125, B * .15, (x, y, a, i) => { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); box(-B * .033, -B * .033, B * .066, B * .066, i % 2 ? red : navy); c.restore(); });
+  along(B * .895, B * .17, (x, y, a, i) => { c.beginPath(); c.arc(x, y, B * .038, 0, 7); c.fillStyle = i % 2 ? red : navy; c.fill(); });
+  along(B * .5, B * .78, (x, y, a, i, p) => { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = gold; c.lineWidth = Math.max(1.2, B * .025); c.beginPath(); c.moveTo(-p / 2, 0); c.bezierCurveTo(-p / 4, B * (i % 2 ? -.3 : .3), p / 4, B * (i % 2 ? -.3 : .3), p / 2, 0); c.stroke(); c.restore();
+    leaf(x, y, a + .5, B * .36, sage); leaf(x, y, a + Math.PI + .5, B * .36, blue); i % 2 ? palm(x, y, B * .19, a) : bloom(x, y, B * .21, ivory, rust, gold); });
+
+  // the weave: every knot its own shade, rows that took the dye differently, and worn patches
+  const im = c.getImageData(0, 0, flat.width, flat.height), px = im.data, knot = Math.max(1, Math.round(1.5 * res)), fw_ = flat.width;
+  let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, shade = new Float32Array(Math.ceil(fw_ / knot) + 1);
+  for (let y = 0, o = 0; y < flat.height; y++) { const v = y / res;
+    if (y % knot === 0) for (let i = 0; i < shade.length; i++) shade[i] = (rnd() + rnd() - 1) * .17;
+    const dye = Math.sin(v * .061) * .035 + Math.sin(v * .19 + 1) * .025 + Math.sin(v * .53 + 2) * .015, groove = y % knot === 0 ? -.06 : 0;
+    for (let x = 0; x < fw_; x++, o += 4) { const u = x / res, worn = Math.max(0, Math.sin(u * .011 + Math.sin(v * .017) * 2) * Math.sin(v * .023 + u * .004 + 1)) * .16, k = .86 * (1 + shade[x / knot | 0] + dye + groove);
+      px[o] = (px[o] * (1 - worn) + 150 * worn) * k; px[o + 1] = (px[o + 1] * (1 - worn) + 118 * worn) * k; px[o + 2] = (px[o + 2] * (1 - worn) + 98 * worn) * k; } }
+  c.putImageData(im, 0, 0);
+
+  // lay it down: each row of the floor takes its strip of carpet, narrower strips further away
+  const ow = out.width = Math.round(W * res), oh = out.height = Math.round(H * res), g = out.getContext("2d");
+  out.style.width = W + "px"; out.style.height = H + "px"; g.imageSmoothingQuality = "high";
+  const back = t => flat.height * (1 - 1 / (1 + (near - 1) * t)) / (1 - 1 / near);
+  for (let y = 0; y < oh; y++) { const k = 1 + (near - 1) * y / oh, sw = fw_ / k, a = back(y / oh), b = Math.min(flat.height, back((y + 1) / oh)); g.drawImage(flat, (fw_ - sw) / 2, a, sw, Math.max(.5, b - a), 0, y, ow, 1); }
+  // light: dark where it meets the bookcases, falling away towards you and into the corners
+  const wash = (grad, stops) => { stops.forEach(([p, f]) => grad.addColorStop(p, f)); g.fillStyle = grad; g.fillRect(0, 0, ow, oh); };
+  wash(g.createLinearGradient(0, 0, 0, Math.min(oh, 46 * res)), [[0, "rgba(8,3,8,.78)"], [.35, "rgba(8,3,8,.35)"], [1, "rgba(8,3,8,0)"]]);
+  wash(g.createLinearGradient(0, 0, 0, oh), [[0, "rgba(15,6,14,.1)"], [.55, "rgba(15,6,14,.08)"], [1, "rgba(15,6,14,.5)"]]);
+  wash(g.createRadialGradient(ow / 2, 0, 0, ow / 2, 0, ow * .56), [[0, "rgba(15,6,14,0)"], [.45, "rgba(15,6,14,.08)"], [1, "rgba(15,6,14,.5)"]]);
 }
 
 function fillShelves(){
-  const nYears = SHELF_ORDER.length, frame = BACKPAD, ENDROOM = 1.2;
+  const frame = BACKPAD, inner = UNIT_W - 2 * PANEL, DIV = 32;   // DIV: a year divider with its margins
   const tallest = Math.max(...Object.values(LIB).map(b => b.dims[1]));
-  const sumIn = Y => Y.books.reduce((t, k) => t + LIB[k].dims[2], 0);
-  const sideInner = Math.min(...G.sides.map(S => S.w)) - 2 * PAD;
-  // books as big as the shelf height allows, as long as the biggest year still fits one side
-  const PX = Math.min((G.bayH - 12 - 26) / tallest,
-    ...SHELF_ORDER.map((Y, i) => (sideInner - frame - 3 * Y.books.length - (i === nYears - 1 ? 10 : 0)) / (sumIn(Y) + (i === nYears - 1 ? ENDROOM : 0))));
+  const PX = (G.bayH - 22) / tallest;   // books as big as the shelf height allows
   const bw = k => LIB[k].dims[2] * PX + (LIB[k].hc ? 2 : 0);
-  const yearW = (Y, i) => Math.ceil(Y.books.reduce((t, k) => t + bw(k) + 1, 0) + frame + (i === nYears - 1 ? ENDROOM * PX + 8 : 0));
 
   const dress = k => {
     const book = LIB[k], sp = spineOf[k], bwk = bw(k), h = book.dims[1] * PX + (book.hc ? 3 : 0), cap = PX / 17.5;
@@ -639,56 +709,48 @@ function fillShelves(){
     sp.style.setProperty("--pb", pad(book.sp.pb || (book.fav ? "30px" : "6px")));
   };
 
-  // reading order runs across the wall, one shelf row at a time: left case, then right case
-  const slots = []; const cols = G.sides;
-  for (let r = 0; r < ROWS; r++) cols.forEach((S, si) => slots.push({r, si, inner:S.w - 2 * PAD, used:0, years:[]}));
-  // fill in reading order, then even it out: the tightest limit that needs no extra shelves
-  const pack = cap => { const out = slots.map(() => []); let at = 0, used = 0;
-    SHELF_ORDER.forEach((Y, i) => { const w = yearW(Y, i);
-      while (at < slots.length - 1 && used + (out[at].length ? GAP : 0) + w > Math.min(cap, slots[at].inner)) { at++; used = 0; }
-      used += (out[at].length ? GAP : 0) + w; out[at].push({Y, i, w}); });
-    return {out, last:at}; };
-  const widest = Math.max(...slots.map(S => S.inner)); let plan = pack(widest);
-  for (let cap = Math.max(...SHELF_ORDER.map(yearW)); cap < widest; cap += 10) { const p = pack(cap); if (p.last <= plan.last) { plan = p; break; } }
-  slots.forEach((S, n) => { S.years = plan.out[n]; S.used = S.years.reduce((t, y) => t + y.w, 0) + GAP * Math.max(0, S.years.length - 1); });
+  // reading order runs across the wall, one shelf at a time: top shelf of every unit, then the next shelf down
+  const slots = [];
+  for (let r = 0; r < ROWS; r++) G.units.forEach((U, u) => slots.push({r, u}));
+  // books stand side by side, a red divider before each year; a full shelf carries on along the next one
+  let at = 0, used = 0;
+  const put = (item, w, need = w) => {
+    if (used + need > inner - frame && at < slots.length - 1) { at++; used = 0; }
+    (slots[at].items ||= []).push(item); used += w; };
+  SHELF_ORDER.forEach(Y => {
+    put({year:Y.y}, DIV, DIV + bw(Y.books[0]) + 1);   // never leave a divider alone at the end of a shelf
+    Y.books.forEach(k => put({k}, bw(k) + 1)); });
+  if (used + 48 <= inner - frame) slots[at].items.push({end:1});
 
-  // current reads go right after the newest year, or on the next shelf if that one is too full
+  // current reads stand on the next shelf along
   const cw = k => LIB[k].dims[0] * PX, nowGap = 16, soonW = 5.5 * PX;
   const nowW = (READING.length ? READING.reduce((t, k) => t + cw(k), 0) + nowGap * (READING.length - 1) : soonW) + frame + 24;
-  let nowAt = plan.last;
-  if (slots[nowAt].inner - slots[nowAt].used - GAP < nowW * .8 && nowAt < slots.length - 1) nowAt++;
-  const nowSlot = slots[nowAt], nowRoom = nowSlot.inner - nowSlot.used - (nowSlot.years.length ? GAP : 0);
-  nowSlot.now = Math.min(nowW, nowRoom);
-  const nowScale = Math.min(1, nowSlot.now / nowW);
+  const nowSlot = slots[Math.min(at + 1, slots.length - 1)], nowScale = Math.min(1, inner / nowW);
+  nowSlot.now = true;
 
-  // the ladder may roll anywhere on the right-hand case that wouldn't hide a book
-  const right = G.sides[1], busy = Math.max(0, ...slots.filter(S => S.si === 1 && S.r > 0 && (S.years.length || S.now)).map(S => S.used + (S.now ? S.now + GAP : 0) + PAD + 6));
-  G.ladMax = G.SW - 92; G.ladMin = Math.min(G.ladMax, right.x + Math.max(8, busy));
-  rollLadder(G.ladMin + (G.ladMax - G.ladMin) * .3, true);
+  // the ladder rolls along the right-hand units with nothing below the top shelf, clear of the current reads; with no such unit it is put away
+  const free = G.units.filter((U, u) => U.si === 1 && !slots.some(S => S.u === u && (S.now || S.r > 0 && S.items)));
+  document.querySelectorAll(".ladder,.rail").forEach(el => el.style.display = free.length ? "" : "none");
+  if (free.length) { G.ladMin = free[0].x + 8; G.ladMax = free[free.length - 1].x + UNIT_W - 92; rollLadder(G.ladMin + (G.ladMax - G.ladMin) * .5, true); }
 
   const cases = document.getElementById("cases");
-  cols.forEach((side, si) => {
-    const el = document.createElement("div"); el.className = "case-wrap"; el.style.cssText = `left:${side.x}px;top:${TOP}px;width:${side.w}px`;
-    el.innerHTML = `<div class="case" style="display:flex;flex-direction:column"></div><div class="plinth"></div>`;
-    const c = el.firstChild;
-    slots.filter(S => S.si === si).forEach(S => {
-      const row = document.createElement("div"); row.className = "shelfrow"; c.appendChild(row);
-      const bay = (w, flex) => {
-        const b = document.createElement("div"); b.className = "bay"; b.style.cssText = flex ? "flex:1 1 0;min-width:0" : `flex:none;width:${w}px`;
-        b.innerHTML = `<div class="back" style="min-height:${G.bayH}px"></div><div class="board"></div>`; row.appendChild(b); return b;
-      };
-      const leftover = S.inner - S.used - (S.years.length ? GAP : 0);
-      const ownBay = leftover >= G.bayH * .45;
-      S.years.forEach(({Y, i, w}, j) => {
-        const isLastYear = i === nYears - 1, lastInRow = j === S.years.length - 1;
-        const b = bay(w, lastInRow && !ownBay && !S.now), back = b.firstChild; back.classList.add("lit");
-        Y.books.forEach(k => { dress(k); back.appendChild(spineOf[k]); });
-        if (isLastYear) back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px"></span>`);
+  G.units.forEach((U, u) => {
+    const c = document.createElement("div"); c.className = "case";
+    c.style.cssText = `left:${U.x}px;top:${TOP}px;width:${UNIT_W}px;height:${FLOOR - TOP}px;padding:${PANEL}px ${PANEL}px 0`;
+    slots.filter(S => S.u === u).forEach(S => {
+      const b = document.createElement("div"); b.className = "bay";
+      b.innerHTML = `<div class="back" style="height:${G.bayH}px"></div><div class="board"></div>`; c.appendChild(b);
+      const back = b.firstChild;
+      if (S.items) {
+        back.classList.add("lit");
+        S.items.forEach(({k, year, end}) => {
+          if (k) { dress(k); back.appendChild(spineOf[k]); }
+          else if (year) back.insertAdjacentHTML("beforeend", `<div class="ydiv" style="height:${G.bayH}px"><span>${year}</span></div>`);
+          else back.insertAdjacentHTML("beforeend", `<span class="bookend" style="height:${5 * PX}px"></span>`); });
         for (let m = 0; m < 6; m++) back.insertAdjacentHTML("beforeend", `<i class="mote" style="left:${(8 + rand() * 84).toFixed(0)}%;top:${(4 + rand() * 40).toFixed(0)}%;--dx:${(rand() * 60 - 30).toFixed(0)}px;--dy:${(30 + rand() * 70).toFixed(0)}px;animation-duration:${(9 + rand() * 9).toFixed(1)}s;animation-delay:-${(rand() * 18).toFixed(1)}s"></i>`);
-        b.lastChild.innerHTML = `<span class="plate">${Y.y}</span>`;
-      });
+      }
       if (S.now) {
-        const b = bay(S.now, S.years.length > 0), back = b.firstChild; back.classList.add("lit", "display");
+        back.classList.add("lit", "display");
         back.style.setProperty("--gap", nowGap * nowScale + "px");
         const stand = el => { const d = document.createElement("div"); d.className = "stand"; d.appendChild(el); back.appendChild(d); };
         READING.forEach(k => { dress(k); const c = spines[k];
@@ -697,11 +759,9 @@ function fillShelves(){
         else { const card = document.createElement("div"); card.className = "soon"; card.textContent = "Next read coming soon";
           card.style.cssText = `width:${soonW * nowScale}px;height:${8 * PX * nowScale}px`; stand(card); }
       }
-      // whatever the years leave over stays an empty compartment (an empty row is split into a few)
-      const empties = S.years.length ? (ownBay && !S.now ? 1 : 0) : Math.max(1, Math.round((S.inner - (S.now || 0)) / (G.bayH * 1.15)));
-      for (let q = 0; q < empties; q++) bay(0, true);
     });
-    cases.appendChild(el);
+    c.insertAdjacentHTML("beforeend", `<div class="plinth"></div>`);
+    cases.appendChild(c);
   });
 
   requestAnimationFrame(() => Object.values(spines).forEach(el => el.querySelectorAll(".txt").forEach(t => {
@@ -857,10 +917,10 @@ function drawScene(){
     <path class="shade" d="M14 10 h42 l10 30 h-62 z" fill="#f7c968"/>
     <ellipse cx="35" cy="78" rx="16" ry="4" fill="#a87a2a"/><rect x="22" y="70" width="26" height="8" rx="3" fill="#c9963a"/></svg></button>`);
 
-  drawHearth(decor); drawCat(decor); drawGram(decor);
+  drawPlants(decor); drawHearth(decor); drawCat(decor); drawGram(decor);
 
   // library ladder on a brass rail, hung under the top shelf
-  const R = G.sides[1], RY = TOP + PAD + G.bayH + BOARD + 5, LH = FLOOR + 10 - RY;
+  const right = G.units.filter(U => U.si === 1), R = {x:right[0].x, w:right.length * UNIT_W}, RY = TOP + PANEL + G.bayH + PANEL + 5, LH = FLOOR + 10 - RY;
   const brackets = [.04, .35, .65, .96].map(f => `<rect x="${(f * (R.w - 20) - 4).toFixed(0)}" y="-5" width="8" height="13" rx="2" fill="url(#brass)"/>`).join("");
   decor.insertAdjacentHTML("beforeend", `<div class="deco rail" style="left:${R.x + 10}px;top:${RY}px"><svg width="${R.w - 20}" height="12"><defs><linearGradient id="brass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a87a2a"/><stop offset=".3" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#c9963a"/><stop offset="1" stop-color="#6e4c14"/></linearGradient></defs>
     ${brackets}<rect y="1" width="${R.w - 20}" height="6" rx="3" fill="url(#brass)"/></svg></div>`);
@@ -873,6 +933,101 @@ function drawScene(){
     <ellipse cx="42" cy="${LH}" rx="50" ry="5" fill="#000" opacity=".4"/>${rungs}
     <path d="M12 6 h9 L10 ${LH - 8} h-10 z" fill="url(#stile)"/><path d="M63 6 h9 L84 ${LH - 8} h-10 z" fill="url(#stile)"/>
     <path d="M12 14 v-10 q0 -8 6 -8 q5 0 5 6 M72 14 v-10 q0 -8 -6 -8 q-5 0 -5 6" stroke="url(#brass)" stroke-width="4" fill="none" stroke-linecap="round"/>${wheel(6)}${wheel(78)}</svg></div>`);
+}
+
+/* ---------- on the bare brick: a tapestry either side of the window, a hanging plant at each end of the wall, big potted ones on the floor ---------- */
+function drawPlants(decor){
+  let n = 29; const rnd = (a = 0, b = 1) => a + (b - a) * (n = (n * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)], f = v => v.toFixed(1);
+  const leaf = (x, y, a, z, c) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${z.toFixed(2)})"><path d="M0 0C-8 -4 -10 6 0 17C10 6 8 -4 0 0z" fill="${c}"/><path d="M0 1V13" stroke="#dff0b0" stroke-opacity=".4" stroke-width=".9"/></g>`;
+  const KINDS = {
+    // heart-leaved pothos, trailing long
+    pothos(len){ let o = ""; const g = ["#3f7d3a","#55994a","#2f6632","#74b058","#a5c96a"];
+      for (let i = 0; i < 7; i++) { const x0 = -19 + i * 6.3, L = len * rnd(.45, 1), dx = (x0 / 19) * rnd(8, 20), wob = rnd(3, 7), ph = rnd(0, 6); let d = `M${f(x0)} 0`, lv = "";
+        for (let y = 8; y < L; y += 9) { const t = y / L, x = x0 + dx * Math.sqrt(t) + Math.sin(y / 24 + ph) * wob; d += `L${f(x)} ${y}`; lv += leaf(x, y, (y / 9 % 2 < 1 ? 1 : -1) * rnd(25, 62), rnd(.6, .95) * (1.05 - t * .4), pick(g)); }
+        o += `<path d="${d}" fill="none" stroke="#3c6a34" stroke-width="1.3"/>${lv}`; }
+      for (let i = 0; i < 12; i++) o += leaf(rnd(-20, 20), rnd(-7, 3), rnd(-150, 150), rnd(.7, 1), pick(g));
+      return o; },
+    // string of pearls: fine beaded strands
+    pearls(len){ let o = ""; const g = ["#6f9f58","#87b56c","#57874a"];
+      for (let i = 0; i < 13; i++) { const x0 = -20 + i * 3.35, L = len * rnd(.4, 1), ph = rnd(0, 6); let c = "";
+        for (let y = -2; y < L; y += 5.2) c += `<circle cx="${f(x0 * (1 + y / L * .15) + Math.sin(y / 16 + ph) * 1.6)}" cy="${f(y)}" r="${f(rnd(1.9, 2.9))}" fill="${pick(g)}"/>`;
+        o += c; }
+      for (let i = 0; i < 26; i++) o += `<circle cx="${f(rnd(-20, 20))}" cy="${f(rnd(-5, 2))}" r="2.8" fill="${pick(g)}"/>`;
+      return o; }};
+  const POTS = {clay:["#d98a5c","#b5623a","#7a3c22"], cream:["#fbf3e2","#e3d5ba","#a8977a"]};
+  const hang = (x, y, k, kind, pot, len) => { const [a, b, c] = POTS[pot], id = "pot-" + pot;
+    decor.insertAdjacentHTML("beforeend", `<svg class="plant" style="left:${f(x)}px;top:${y}px" width="1" height="1"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><g transform="scale(${k.toFixed(2)})">
+      <path d="M-15 -6V30M-15 2H0q5 0 5 5t-5 5M-15 22Q-13 6 0 2" fill="none" stroke="#17130f" stroke-width="3.4" stroke-linecap="round"/><path d="M-16 -5V29M-14 1H0" stroke="#6a6058" stroke-width=".9"/>
+      <g class="swing"><path d="M0 12L-22 74M0 12L22 74M0 12V74" stroke="#e5d3ae" stroke-width="1.7" fill="none"/><circle cy="15" r="3" fill="#e5d3ae"/>
+        <path d="M-22 74H22L16 108Q0 113 -16 108z" fill="url(#${id})"/><rect x="-24" y="70" width="48" height="8" rx="2" fill="url(#${id})"/><path d="M-22 79H22" stroke="#000" stroke-opacity=".3" stroke-width="1.5"/>
+        <g transform="translate(0 72)">${KINDS[kind](len)}</g></g></g></svg>`); };
+  // white cotton hangings, knotted like crochet so the brick shows through: 64 wide on a wooden rod, diamonds on one side of the window, chevrons on the other
+  const tapestry = (x, y, z, motif) => { const W = 64, C = W / 2, edge = px => 146 + 66 * (1 - Math.abs(px - C) / C), SY = 8.5;
+    const cord = (d, w) => `<path d="${d}" stroke="#a99c86" stroke-width="${w + 1}"/><path d="${d}" stroke="#fffaf0" stroke-width="${w}"/>`;
+    // the net: every knot ties to its two neighbours in the row below
+    let net = "", knots = "";
+    for (let r = 0; r < 26; r++) for (let px = r % 2 ? 4 : 0; px <= W; px += 8) { const py = 5 + r * SY; if (py > edge(px) - 3) continue;
+      for (const q of [px - 4, px + 4]) if (q >= 0 && q <= W) net += `M${px} ${f(py)}Q${f((px + q) / 2 + (q - px) * .2)} ${f(py + SY * .35)} ${q} ${f(Math.min(py + SY, edge(q)))}`;
+      if (r) knots += `<ellipse cx="${px}" cy="${f(py)}" rx="1.9" ry="1.6"/>`; }
+    // heavier cords worked over it
+    const dia = (cy, a, b) => `M${C} ${cy - b}L${C + a} ${cy}L${C} ${cy + b}L${C - a} ${cy}z`, vee = (y0, dp) => `M1 ${y0}L${C} ${y0 + dp}L${W - 1} ${y0}`;
+    const heavy = motif === "diamond" ? [dia(74, 30, 56), dia(74, 20, 37), vee(112, 66)] : [vee(22, 46), vee(40, 46), vee(94, 52), vee(112, 52)];
+    const solid = motif === "diamond" ? dia(74, 11, 20) : dia(112, 10, 18);
+    const beads = (motif === "diamond" ? [[C, 18], [C, 130], [C - 30, 74], [C + 30, 74]] : [[C, 68], [C, 86], [C, 146], [C, 164]]).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3.4" fill="#fffaf0" stroke="#a99c86" stroke-width=".8"/>`).join("");
+    let fringe = "", loops = "";
+    for (let px = 1; px <= W - 1; px += 2.07) { const y0 = edge(px), y1 = y0 + 62 + rnd(-5, 5); fringe += `M${f(px)} ${f(y0)}Q${f(px + rnd(-1.4, 1.4))} ${f((y0 + y1) / 2)} ${f(px + rnd(-1.2, 1.2))} ${f(y1)}`; }
+    for (let px = 0; px <= W; px += 8) loops += `<rect x="${px - 2.4}" y="-3.5" width="4.8" height="8.500" rx="2" fill="#fffaf0" stroke="#a99c86" stroke-width=".7"/><path d="M${px} -3V4.500" stroke="#a99c86" stroke-width=".6"/>`;
+    decor.insertAdjacentHTML("beforeend", `<svg class="tapestry" style="left:${f(x - (C + 6) * z)}px;top:${y}px" width="${f((W + 12) * z)}" height="${f(310 * z)}" viewBox="-6 -22 ${W + 12} 310"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 0L${C} -19L${W - 2} 0" stroke="#fffaf0" stroke-width="1.500"/><circle cx="${C}" cy="-19" r="2.200" fill="#17130f"/>
+      ${cord(fringe, 1.05)}${cord(net, 1.15)}<g fill="#fffaf0" stroke="#a99c86" stroke-width=".5">${knots}</g>
+      <path d="${solid}" fill="#fffaf0" stroke="#a99c86" stroke-width=".8"/><path d="${[...Array(9)].map((_, n) => `M${C - 8} ${(motif === "diamond" ? 74 : 112) - 12 + n * 3}h16`).join("")}" stroke="#a99c86" stroke-width=".6" stroke-dasharray="2 1.200" opacity=".8"/>
+      ${heavy.map(d => cord(d, 2.6) + `<path d="${d}" stroke="#a99c86" stroke-width="2.600" stroke-linecap="butt" stroke-dasharray=".7 2.300" opacity=".75"/>`).join("")}
+      ${cord(`M0 ${edge(0)}L${C} ${edge(C)}L${W} ${edge(W)}`, 3)}${beads}</g>
+      <rect x="-5" y="-2.500" width="${W + 10}" height="5" rx="2.500" fill="#8f5730"/><path d="M-4 -1.400H${W + 4}" stroke="#d09a62" stroke-width="1.200"/>${loops}</svg>`); };
+  // floor plants grow up from 0,0 at the rim of the pot
+  const big = ["#2f6a35","#3f7f3f","#27592e","#549448"], rot = (x, y, a, z, body) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${z.toFixed(2)})">${body}</g>`;
+  const half = m => `C${-10 * m} -14 ${-34 * m} -10 ${-36 * m} 8L${-19 * m} 11L${-37 * m} 16C${-37 * m} 24 ${-34 * m} 30 ${-31 * m} 34L${-15 * m} 27L${-27 * m} 41C${-22 * m} 49 ${-16 * m} 54 ${-11 * m} 57L${-7 * m} 42L${-5 * m} 62Q${-2 * m} 67 0 69`;
+  const FLOORPLANTS = {
+    // Swiss cheese plant: split leaves on long stems
+    monstera(){ let o = "", lv = ""; [[-62,-78,62,.8],[60,-84,-60,.82],[-34,-128,34,.9],[38,-134,-36,.92],[2,-168,6,.95],[-70,-34,74,.68],[70,-38,-74,.7],[-8,-96,12,.86],[24,-62,-28,.74]].forEach(([x, y, a, z], i) => { const c = big[i % 4];
+        o += `<path d="M${f(x * .12)} 0Q${f(x * .2)} ${f(y * .8)} ${x} ${y}" stroke="#3d6b36" stroke-width="3" fill="none"/>`;
+        lv += rot(x, y, a + rnd(-6, 6), z, `<path d="M0 0${half(1)}M0 0${half(-1)}" fill="${c}" stroke="${c}" stroke-width=".8"/><path d="M0 0V64M0 12L-26 4M0 12L26 4M0 28L-26 26M0 28L26 26M0 42L-18 46M0 42L18 46" stroke="#b9d98a" stroke-opacity=".45" stroke-width="1.3" fill="none"/>`); });
+      return o + lv; },
+    // snake plant: upright banded swords with a yellow edge
+    snake(){ let o = ""; [-24,20,-13,27,8,-30,0,15,-7].forEach((x, i) => { const h = [120,132,168,98,186,82,150,112,92][i], lean = x * rnd(.7, 1.3), w = rnd(7, 9); let bands = "";
+        for (let y = 14; y < h - 24; y += 9) { const q = y / h, cx = x * .6 + lean * q * q, hw = w * (1 - q * q * .75); bands += `M${f(cx - hw)} ${-y}q${f(hw)} ${f(rnd(-5, 5))} ${f(2 * hw)} 0`; }
+        o += `<path d="M${f(x * .6 - w * .7)} 4Q${f(x * .6 - w * 1.5 + lean * .2)} ${f(-h * .55)} ${f(x * .6 + lean)} ${-h}Q${f(x * .6 + w * 1.5 + lean * .3)} ${f(-h * .5)} ${f(x * .6 + w * .7)} 4z" fill="${i % 2 ? "#3c7343" : "#2f6139"}" stroke="#d6cf72" stroke-width="1.8"/><path d="${bands}" stroke="#a9c78a" stroke-opacity=".5" stroke-width="2" fill="none"/>`; });
+      return o; },
+    // fiddle-leaf fig: a slim trunk and big violin leaves
+    fiddle(){ let o = `<path d="M-3 4Q-7 -70 0 -140T4 -262" stroke="#6b4a30" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 -120Q20 -150 34 -186M-2 -150Q-24 -176 -34 -212" stroke="#6b4a30" stroke-width="4" fill="none"/>`;
+      const put = (x, y, a, z) => { const c = pick(big); o += rot(x, y, a, z, `<path d="M0 0C-6 -6 -8 -16 -13 -26C-24 -46 -12 -62 0 -62C12 -62 24 -46 13 -26C8 -16 6 -6 0 0z" fill="${c}"/><path d="M0 0V-58M0 -16L-11 -27M0 -16L11 -27M0 -30L-15 -42M0 -30L15 -42M0 -43L-10 -54M0 -43L10 -54" stroke="#c3dc92" stroke-opacity=".5" stroke-width="1.2" fill="none"/>`); };
+      for (let i = 0; i < 9; i++) { const y = -112 - i * 18, sd = i % 2 ? 1 : -1; put(sd * 3, y, sd * rnd(58, 96), rnd(.78, 1)); put(-sd * 3, y - 8, -sd * rnd(48, 88), rnd(.7, .95)); }
+      [[34,-186,40],[34,-186,82],[34,-186,4],[-34,-212,-40],[-34,-212,-84],[-34,-212,-2],[4,-262,-30],[4,-262,30],[4,-262,0]].forEach(([x, y, a]) => put(x, y, a + rnd(-8, 8), rnd(.8, .98)));
+      return o; },
+    // areca palm: tall feathered fronds
+    palm(){ let o = ""; [-1,1,-.72,.72,-.45,.45,-.2,.22,0].forEach((a, i) => { const tx = a * 128, top = -292 + Math.abs(a) * 150, c = pick(["#4b8a3c","#3b7434","#62a04a"]); let p = "", sp = "";
+        for (let k = 0; k <= 30; k++) { const t = k / 30, x = 2 * t * (1 - t) * tx * .28 + t * t * tx, y = 2 * t * (1 - t) * (top - 44) + t * t * (top + Math.abs(a) * 46); p += `${k ? "L" : "M"}${f(x)} ${f(y)}`;
+          if (k > 9) { const z = 40 * Math.sin(Math.PI * Math.min(1, (t - .22) / .9)) + 7, lean = a * 14; sp += `M${f(x)} ${f(y)}q${f(-z * .5)} ${f(-z * .18)} ${f(-z * .82 + lean)} ${f(z * .42)}M${f(x)} ${f(y)}q${f(z * .5)} ${f(-z * .18)} ${f(z * .82 + lean)} ${f(z * .42)}`; } }
+        o += `<path d="${sp}" stroke="${c}" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="${p}" stroke="#8aa64e" stroke-width="2.6" fill="none"/>`; });
+      return o; }};
+  const TUBS = {clay:["#d98a5c","#b5623a","#7a3c22"], cream:["#fbf3e2","#e3d5ba","#a8977a"], navy:["#6f8ab5","#3d5580","#1b2840"], basket:["#dcb678","#b98d50","#7a5729"]};
+  const stand = (x, y, z, kind, tub) => { const [a, b, c] = TUBS[tub], id = "tub-" + tub; let weave = "";
+    if (tub === "basket") for (let r = 0; r < 8; r++) for (let q = 0; q < 10; q++) weave += `M${f(-35 + q * 7.4 + (r % 2) * 3.7)} ${6 + r * 7.4}q3.500 3 6.500 0`;
+    if (tub === "cream") for (let q = -4; q <= 4; q++) weave += `M${q * 8} 4L${f(q * 6.6)} 62`;
+    decor.insertAdjacentHTML("beforeend", `<svg class="plant" style="left:${f(x)}px;top:${y}px" width="1" height="1"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset=".3" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><g transform="scale(${z.toFixed(2)})">
+      <ellipse cx="6" cy="0" rx="50" ry="8" fill="#000" opacity=".5"/><g transform="translate(0 -66)"><ellipse rx="36" ry="5" fill="#2a1a12"/>${FLOORPLANTS[kind]()}
+      <path d="M-38 -2Q0 7 38 -2L31 62Q0 71 -31 62z" fill="url(#${id})"/><path d="${weave}" stroke="#4a3216" stroke-opacity="${tub === "cream" ? .18 : .5}" stroke-width="1.6" fill="none"/>${tub === "clay" || tub === "navy" ? `<path d="M-41 -4Q0 6 41 -4L40 9Q0 18 -40 9z" fill="url(#${id})"/><path d="M-39 10Q0 19 39 10" stroke="#000" stroke-opacity=".3" stroke-width="1.5" fill="none"/>` : ""}</g></g></svg>`); };
+  // each stretch of wall has a strip of brick at either end of its bookcases
+  G.sides.forEach((S, si) => { const U = G.units.filter(u => u.si === si), gap = U[0].x - S.x;
+    const k = Math.max(.5, Math.min(1.25, gap / 70)), mid = gap / 2, L = S.x + mid, R = S.x + S.w - mid, [out, inn] = si ? [R, L] : [L, R];
+    if (gap >= 24) {
+    tapestry(inn, 64, Math.min(1.2, gap / 106), si ? "chevron" : "diamond");
+    hang(out, si ? 40 : 110, k, si ? "pothos" : "pearls", si ? "clay" : "cream", si ? 260 : 210); }
+    // on the floor: one either side of the hearth, and a tall one in each corner
+    const edge = si ? G.SW : 0, d = si ? -1 : 1, z = G.SW < 1400 ? .82 : 1;
+    if (gap >= 48) stand(inn + d * 2, FLOOR + 12, Math.min(1.05, gap / 78), si ? "monstera" : "snake", si ? "basket" : "cream");
+    stand(edge + d * 72 * z, FLOOR + 34, z, si ? "palm" : "fiddle", si ? "navy" : "basket");
+  });
 }
 
 /* ---------- the hearth ---------- */
@@ -943,7 +1098,7 @@ function lightFire(){
 /* ---------- the cat ---------- */
 function drawCat(decor){
   const deep = G.floorH > 260, z = deep ? 2.1 : 1, w = 150 * z, h = 79 * z;
-  const y = FLOOR - 2 + (deep ? G.rugY[0] + (G.rugY[1] - G.rugY[0]) * .76 : 98) - h, x = G.SW / 2 + (deep ? 30 : 95);
+  const y = FLOOR - 2 + (deep ? 60 + (Math.min(G.floorH * .78, 480) - 60) * .76 : 98) - h, x = G.SW / 2 + (deep ? 30 : 95);
   const fur = "#d9823b", dark = "#a95622";
   decor.insertAdjacentHTML("beforeend", `<button class="cat" type="button" aria-label="A sleeping cat" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" viewBox="0 0 160 84"><defs>
     <radialGradient id="fur" cx=".45" cy=".2" r=".95"><stop offset="0" stop-color="#f2a85c"/><stop offset=".55" stop-color="${fur}"/><stop offset="1" stop-color="#8f4a22"/></radialGradient></defs>
@@ -1016,7 +1171,7 @@ addEventListener("resize", () => {
 setInterval(() => { const n = now(); if (n.time !== E.time || n.month !== E.month) { render(); sound.weather(); } }, 60000);
 
 /* ---------- depth: distant things follow you, near things slide the other way ---------- */
-const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".gram", -6], [".ladder", -5], [".rug", -5], [".cat", -5]];
+const LAYERS = [[".moon", 15], [".stars", 13], [".tree", 9], [".ground", 6], [".wreath", -3], [".window-garland", -2], [".lamp", -6], [".gram", -6], [".ladder", -5], [".cat", -5]];
 const eye = {x:0, y:0, tx:0, ty:0, raf:0};
 function look(){
   eye.x += (eye.tx - eye.x) * .09; eye.y += (eye.ty - eye.y) * .09;
