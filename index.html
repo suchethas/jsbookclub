@@ -151,6 +151,11 @@
   .ladder{z-index:3}
   .aqua{position:absolute; z-index:3; pointer-events:none} .aqua svg{display:block; overflow:visible; transition:filter .8s} .aqua canvas{position:absolute}
   .dark .aqua svg:not(.fairy){filter:brightness(.42) saturate(.75)}
+  .feed{position:absolute; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; border-radius:50%; -webkit-tap-highlight-color:transparent}
+  .feed svg{position:absolute} .feed .tin{transform-box:fill-box; transform-origin:50% 100%}
+  .feed:focus-visible{outline:2px solid #ffd27a; outline-offset:2px}
+  .feed .lamptag{left:30px; opacity:0} .feed:focus-visible .lamptag{opacity:1}
+  @media (hover:hover){.feed:hover .lamptag{opacity:1}}
 
   .lamp{position:absolute; padding:0; border:0; background:none; border-radius:6px; z-index:2; pointer-events:none}   /* behind the plants; only the shade and chain can be clicked */
   .lamp .hit{pointer-events:all; cursor:pointer}
@@ -938,7 +943,7 @@ function drawScene(){
       <path class="shade" d="M${M - 38} 2Q${M} 7 ${M + 38} 2L${M + 62} 85Q${M} 95 ${M - 62} 85z" fill="url(#linen)"/><path d="${pleats}" stroke="#8a5a22" stroke-opacity=".28" stroke-width="1.400"/><path d="M${M - 38} 3Q${M} 8 ${M + 38} 3M${M - 61} 83Q${M} 93 ${M + 61} 83" stroke="#a8742f" stroke-width="3" fill="none"/>
       <path class="hit" d="M${M - 40} -14H${M + 40}L${M + 66} 92H${cx + 24}V136H${cx - 24}V92H${M - 66}z" fill="none"/></svg></button>`); }
 
-  drawTable(decor); drawPlants(decor); drawFairy(decor); drawHearth(decor); drawCat(decor); drawGram(decor);
+  drawTable(decor); drawPlants(decor); drawFairy(decor); drawFeed(decor); drawHearth(decor); drawCat(decor); drawGram(decor);
 
   // library ladder on a brass rail, hung under the top shelf
   const right = G.units.filter(U => U.si === 1), R = {x:right[0].x, w:right.length * UNIT_W}, RY = TOP + PANEL + G.bayH + PANEL + 5, LH = FLOOR + 10 - RY;
@@ -1251,10 +1256,67 @@ function paintTank(k){
     x.beginPath(); x.ellipse(cx, cy + rim, rw + 3, 6, 0, 2.4, 3.7); x.strokeStyle = "#fffaf0"; x.lineWidth = 2.6; x.stroke(); });
   return {k, back, front};
 }
+/* feeding: a pinch of flakes lands, floats and sinks; each fish notices in its own time, chases what is nearest, then drifts back to its rounds */
+const FOOD = {flakes:[], rings:[], puffs:[], last:0, full:false}, MEAL = 6;
+const feedText = () => FOOD.full ? "All full!" : "Feed the fish";
+function drawFeed(decor){
+  const {place, bowlX, TOPY} = G.table, L = bowlX - 66, T = TOPY - 128, tx = 102 - L, ty = TOPY + 17 - T;   // round, like the bowl, so the lamp's chain stays free; the tin beside it counts too
+  decor.insertAdjacentHTML("beforeend", `<div class="aqua" style="${place}"><button class="feed" type="button" aria-label="Feed the goldfish" style="left:${L}px;top:${T}px;width:136px;height:142px"><span class="lamptag" aria-hidden="true">${feedText()}</span><svg width="30" height="36" viewBox="-15 -32 30 36" style="left:${tx - 15}px;top:${ty - 32}px" aria-hidden="true"><defs>
+    <linearGradient id="tinb" x1="0" x2="1"><stop offset="0" stop-color="#7c2a12"/><stop offset=".3" stop-color="#f08a3c"/><stop offset=".45" stop-color="#ffc07a"/><stop offset=".7" stop-color="#d9601f"/><stop offset="1" stop-color="#6a2210"/></linearGradient><linearGradient id="tinl" x1="0" x2="1"><stop offset="0" stop-color="#6e6a62"/><stop offset=".35" stop-color="#fbf6e8"/><stop offset=".65" stop-color="#b9b2a2"/><stop offset="1" stop-color="#5a564e"/></linearGradient></defs>
+    <rect x="-15" y="-32" width="30" height="36" fill="none" pointer-events="all"/><ellipse cx="2" cy="0" rx="13" ry="3.600" fill="#000" opacity=".42"/><g class="tin"><path d="M-9 -22V-1Q0 3.500 9 -1V-22z" fill="url(#tinb)"/><path d="M-9 -17Q0 -13 9 -17V-6Q0 -2 -9 -6z" fill="#fff3d9"/><path d="M-5.500 -9.800q4 -4 8 0l3 -2.200v4.800l-3 -2.200q-4 3.600 -8 -.4z" fill="#e2500f"/><circle cx="-3" cy="-10" r=".7" fill="#2a120a"/>
+      <path d="M-10 -26.500V-22Q0 -18 10 -22V-26.500z" fill="url(#tinl)"/><ellipse cx="0" cy="-26.500" rx="10" ry="2.800" fill="#efe8d6" stroke="#8d8678" stroke-width=".5"/>${[[-4,-.3],[0,-1],[4,-.2],[-1.500,.9],[2.200,.8]].map(([x, y]) => `<circle cx="${x}" cy="${-26.5 + y}" r=".6" fill="#4a443a"/>`).join("")}</g></svg></button></div>`);
+}
+function feedFish(){
+  if (FOOD.flakes.length > 20) return;                       // enough in the bowl already
+  const r = Math.random, {cx, cy, rim, water} = TANK, px = cx + (r() - .5) * 22, big = Math.max(1, Math.min(1.7, .85 / parseFloat(stage.style.getPropertyValue("--s"))));   // a little larger than life on a phone
+  for (let i = 0; i < 9; i++) { const top = cy + water + (r() - .5) * 6; FOOD.flakes.push({x:px + (r() - .5) * 38, y:calm.matches ? top : cy + rim - 2 - r() * 15, top, v:10 + r() * 30, r:(1.7 + r() * .9) * big, col:["#ff8a3a","#e2452a","#f9a825","#c9341c"][i % 4], a:r() * 6, p:r() * 6, state:calm.matches ? "float" : "air", wait:.5 + r() * 2.6, sink:9 + r() * 7, life:1}); }
+  if (calm.matches) { redrawStill(); clearTimeout(FOOD.still); FOOD.still = setTimeout(() => { FOOD.flakes.length = 0; redrawStill(); }, 5000); return; }   // reduced motion: the flakes just float a while
+  document.querySelector(".feed .tin").animate([{transform:"none"}, {transform:"translateY(-7px) rotate(24deg)"}, {transform:"translateY(-5px) rotate(10deg)"}, {transform:"translateY(-7px) rotate(26deg)"}, {transform:"none"}], {duration:620, easing:"ease-in-out"});
+}
+document.getElementById("decor").addEventListener("click", e => { if (e.target.closest(".feed")) feedFish(); });
+function foodStep(t, dt){
+  const {cy, water} = TANK, F = FOOD;
+  for (const a of F.flakes) {
+    if (a.state === "air") { a.v += 260 * dt; a.y += a.v * dt; a.a += dt * 5; if (a.y >= a.top) { a.y = a.top; a.state = "float"; F.rings.push({x:a.x, y:a.y, u:0}); } }
+    else if (a.state === "float") { a.x += Math.sin(t * .9 + a.p) * 2.5 * dt; a.wait -= dt; if (a.wait <= 0) a.state = "sink"; }
+    else if (a.state === "sink") { a.y += a.sink * dt; a.x += Math.cos(t * 2.1 + a.p) * 9 * dt; a.a += Math.cos(t * 2.1 + a.p) * 1.4 * dt; const u = (a.x - TANK.cx) / 60; if (a.y >= cy + 55 - u * u * 6) a.state = "rest"; }
+    else a.life -= dt / 5;
+  }
+  F.flakes = F.flakes.filter(a => a.life > 0 && !a.eaten);
+  F.rings.forEach(r => r.u += dt / 1.1); F.rings = F.rings.filter(r => r.u < 1);
+  F.puffs.forEach(b => { b.y -= 32 * dt; b.x += Math.sin(t * 6 + b.p) * 5 * dt; }); F.puffs = F.puffs.filter(b => b.y > cy + water + 2);
+}
+function swim(f, i, t, dt){
+  const {cx, cy, R, water} = TANK, q = t * f.v + f.p, w = t * .47 + f.p * 2, dx = -Math.sin(q) * f.rx * f.v, dz = Math.cos(q) * f.rz * f.v;
+  const home = {x:cx + Math.cos(q) * f.rx, y:cy + f.y + Math.sin(w) * f.ry, z:Math.sin(q), face:dx / Math.hypot(dx, dz), tilt:Math.cos(w) * .16}, ease = r => 1 - Math.exp(-dt * r);
+  f.ate = Math.max(0, (f.ate || 0) - dt * .12); if (f.ate >= MEAL) f.full = true; else if (f.ate < 2) f.full = false;       // hungry again after half a minute or so
+  f.flap = (f.flap || 0) + dt * (f.at ? Math.min(13, Math.hypot(f.at.vx, f.at.vy) * .2) : 0); f.gulp = Math.max(0, (f.gulp || 0) - dt); f.rest = Math.max(0, (f.rest || 0) - dt);      // a moment to chew between mouthfuls
+  const wet = f.full || calm.matches ? [] : FOOD.flakes.filter(a => !a.eaten && (a.state === "float" || a.state === "sink"));
+  f.seen = wet.length ? (f.seen || 0) + dt : 0;
+  if (!f.at && f.seen > .7 + i * .6) f.at = {...home, vx:dx, vy:0, back:0};                                                  // the biggest notices first
+  const a = f.at;
+  if (a) {
+    const L = f.len * (1 + a.z * .16), top = cy + water + 5 + L * .24;      // fins stay under the surface
+    if (!wet.includes(f.want)) { const far = b => Math.hypot(b.x - a.x, b.y - a.y) + (FISH.some(o => o !== f && o.want === b) ? 60 : 0); f.want = wet.length ? wet.reduce((m, b) => far(b) < far(m) ? b : m) : null; }
+    const go = f.want; let face, tilt;
+    if (go) {
+      a.back = 0; if (a.goal !== go) { a.goal = go; a.dir = Math.abs(go.x - cx) > 8 ? Math.sign(go.x - cx) : go.x < a.x ? -1 : 1; }      // face the glass, so the tail has room
+      const tx = go.x - a.dir * L * .46 - a.x, ty = Math.max(top, Math.min(cy + 46, go.y)) - a.y, d = Math.hypot(tx, ty) || 1, v = Math.min((f.rest > .6 ? 12 : 62 - i * 7), d * 4 + 6);
+      a.vx += (tx / d * v - a.vx) * ease(5); a.vy += (ty / d * v - a.vy) * ease(5); a.z += -a.z * ease(2); face = Math.abs(tx) > 16 ? Math.sign(tx) : a.dir; tilt = Math.max(-.6, Math.min(.6, Math.atan2(go.y - a.y, L * .5 + Math.abs(tx))));
+    } else {
+      a.goal = null; a.back += dt; a.vx *= 1 - ease(3); a.vy *= 1 - ease(3); const r = ease(a.back * 1.6), ex = home.x - a.x; a.x += ex * r; a.y += (home.y - a.y) * r; a.z += (home.z - a.z) * r; face = Math.abs(ex) > 14 ? Math.sign(ex) : home.face; tilt = home.tilt;
+    }
+    for (const o of FISH) if (o !== f && o.at) { const ox = a.x - o.at.x, oy = (a.y - o.at.y) * 1.5, d = Math.hypot(ox, oy) || 1; if (d < 34) { const push = (34 - d) * 1.5 * dt / d * (go ? 1 : .4); a.x += ox * push; a.y += oy * push; } }      // elbow room
+    a.x += a.vx * dt; a.y += a.vy * dt; a.face += (face - a.face) * ease(7); a.tilt += (tilt - a.tilt) * ease(6);
+    a.y = Math.max(top - 1, Math.min(cy + 48, a.y)); const side = Math.sqrt(R * R - (a.y - cy) ** 2) - L * .45; a.x = Math.max(cx - side, Math.min(cx + side, a.x));
+    if (go && Math.hypot(a.x + a.face * Math.cos(a.tilt) * L * .48 - go.x, a.y + Math.sin(a.tilt) * L * .48 - go.y) < 6.5 && f.rest <= 0) { go.eaten = true; f.want = null; f.ate++; f.gulp = .3; f.rest = 1.7; FOOD.puffs.push({x:go.x, y:go.y, r:1 + Math.random(), p:Math.random() * 6}); }
+    if (!go && a.back > .5 && Math.hypot(a.x - home.x, a.y - home.y) < .8 && Math.abs(a.face - home.face) < .06) f.at = null;
+  }
+  f.now = {...(f.at || home), flap:f.flap, gulp:f.gulp};
+}
+function drawFlake(x, a){ x.save(); x.translate(a.x, a.y); x.scale(1, a.state === "float" ? .5 : .8); x.rotate(a.a); x.globalAlpha = Math.max(0, Math.min(1, a.life)); x.beginPath(); x.moveTo(-a.r, -a.r * .3); x.lineTo(-a.r * .1, -a.r * .8); x.lineTo(a.r, -a.r * .2); x.lineTo(a.r * .5, a.r * .7); x.lineTo(-a.r * .6, a.r * .6); x.closePath(); x.fillStyle = a.col; x.fill(); x.strokeStyle = "rgba(90,20,0,.45)"; x.lineWidth = .4; x.stroke(); x.restore(); }
 function drawFish(x, f, t){
-  const q = t * f.v + f.p, X = TANK.cx + Math.cos(q) * f.rx, z = Math.sin(q), Y = TANK.cy + f.y + Math.sin(t * .47 + f.p * 2) * f.ry;
-  const dx = -Math.sin(q) * f.rx * f.v, dz = Math.cos(q) * f.rz * f.v, face = dx / Math.hypot(dx, dz), tilt = Math.cos(t * .47 + f.p * 2) * .16;
-  const L = f.len * (1 + z * .16), sx = (face < 0 ? -1 : 1) * Math.max(.3, Math.abs(face)), beat = Math.sin(t * 7 * (.7 + Math.abs(f.v)) + f.p * 3);
+  const {x:X, y:Y, z, face, tilt, flap, gulp} = f.now, L = f.len * (1 + z * .16), sx = (face < 0 ? -1 : 1) * Math.max(.3, Math.abs(face)), beat = Math.sin(t * 7 * (.7 + Math.abs(f.v)) + f.p * 3 + flap);
   x.save(); x.translate(X, Y); x.scale(sx * L / 40, L / 40); x.rotate(tilt);
   const veil = (pts, al) => { x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) x.bezierCurveTo(...pts.slice(i, i + 6)); x.closePath(); x.globalAlpha = al; x.fillStyle = f.fin; x.fill(); x.globalAlpha = 1; };
   const s = beat * 3.4;
@@ -1269,6 +1331,7 @@ function drawFish(x, f, t){
   x.strokeStyle = "rgba(120,40,0,.35)"; x.lineWidth = .9; x.beginPath(); x.arc(7, 1, 6.5, -.9, .9); x.stroke();                                                       // gill
   x.save(); x.translate(4, 4); x.rotate(.5 + beat * .3); x.beginPath(); x.ellipse(-4, 1, 5.5, 2.4, 0, 0, 7); x.globalAlpha = .85; x.fillStyle = f.fin; x.fill(); x.restore();   // side fin
   x.fillStyle = "#fffdf2"; x.beginPath(); x.arc(14, -1.6, 2.5, 0, 7); x.fill(); x.fillStyle = "#14100e"; x.beginPath(); x.arc(14.4, -1.6, 1.7, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(15, -2.3, .6, 0, 7); x.fill();
+  if (gulp > 0) { x.fillStyle = "#5c1a08"; x.beginPath(); x.ellipse(19, 1.2, 1.6, 2.6 * Math.sin(Math.min(1, gulp / .3) * Math.PI), 0, 0, 7); x.fill(); }      // a mouthful
   x.restore();
 }
 function tankStep(cv, now){
@@ -1276,9 +1339,16 @@ function tankStep(cv, now){
   if (!tankArt || tankArt.k !== k) { tankArt = paintTank(k); cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
   const put = c => { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0); x.setTransform(k, 0, 0, k, 0, 0); };
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); put(tankArt.back);
-  [...FISH].sort((a, b) => Math.sin(t * a.v + a.p) - Math.sin(t * b.v + b.p)).forEach(f => drawFish(x, f, t));
+  const dt = calm.matches ? 0 : Math.max(0, Math.min(.1, t - FOOD.last)), surface = a => a.state === "air" || a.state === "float"; FOOD.last = t;
+  foodStep(t, dt); FISH.forEach((f, i) => swim(f, i, t, dt)); FOOD.flakes = FOOD.flakes.filter(a => !a.eaten);
+  const full = FISH.every(f => f.full); if (full !== FOOD.full) { FOOD.full = full; const tag = document.querySelector(".feed .lamptag"); if (tag) tag.textContent = feedText(); }
+  FOOD.flakes.forEach(a => surface(a) || drawFlake(x, a));
+  x.save(); tankShape(x); x.clip(); [...FISH].sort((a, b) => a.now.z - b.now.z).forEach(f => drawFish(x, f, t)); x.restore();
+  for (const b of FOOD.puffs) { x.beginPath(); x.arc(b.x, b.y, b.r, 0, 7); x.fillStyle = "rgba(235,253,255,.3)"; x.fill(); x.strokeStyle = "rgba(240,254,255,.85)"; x.lineWidth = .6; x.stroke(); }
   for (const b of BUBBLES) { const u = (b.u + t * .11) % 1, y = cy + 50 + (water - 46) * u, px = cx + 47 - u * 9 + Math.sin(t * 2 + b.s) * 2.5; x.beginPath(); x.arc(px, y, b.r * (.7 + u * .6), 0, 7); x.fillStyle = "rgba(235,253,255,.25)"; x.fill(); x.strokeStyle = "rgba(240,254,255,.75)"; x.lineWidth = .6; x.stroke(); }
   put(tankArt.front);
+  for (const r of FOOD.rings) { x.beginPath(); x.ellipse(r.x, r.y, 2 + r.u * 13, .5 + r.u * 2, 0, 0, 7); x.strokeStyle = `rgba(245,255,255,${(.8 * (1 - r.u)).toFixed(2)})`; x.lineWidth = .8; x.stroke(); }
+  FOOD.flakes.forEach(a => surface(a) && drawFlake(x, a));
   const goal = room.classList.contains("dark") ? .5 : 0; tankDim = calm.matches ? goal : tankDim + (goal - tankDim) * .09;      // the room's lights going down
   if (tankDim > .01) { x.globalCompositeOperation = "source-atop"; x.fillStyle = `rgba(5,10,30,${tankDim.toFixed(3)})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "source-over"; }
 }
