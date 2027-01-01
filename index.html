@@ -537,6 +537,7 @@ const LIB = {
 /* Order on the Canva page: newest year first, but within a year the books run in reading order
    (left to right, top to bottom), e.g. The Poppy War → The Dragon Republic → The Burning God. */
 const YEARS = [
+  {y:2027, books:[]},   // the marker goes up on New Year's Day; finished books go in here
   {y:2026, books:[33,21,27,18,32,16,20,7,15,22,34,35]},
   {y:2025, books:[6,4,30,9,10,29,3]},
   {y:2024, books:[2,14,23,26,28,31,1,24,11,5,19]},
@@ -546,7 +547,7 @@ const YEARS = [
 /* Shelves run oldest year → newest, each in reading order. Books marked current:1 stand face out
    in the "Reading now" compartment instead; remove the mark and they take their place on the year's shelf. */
 const READING = [...YEARS].reverse().flatMap(Y => Y.books.filter(n => LIB[n].current));
-const SHELF_ORDER = [...YEARS].reverse().map(Y => ({y:Y.y, books:Y.books.filter(n => !LIB[n].current)})).filter(Y => Y.books.length);
+const SHELF_ORDER = [...YEARS].reverse().map(Y => ({y:Y.y, books:Y.books.filter(n => !LIB[n].current)})).filter((Y, i, all) => Y.books.length || i === all.length - 1);   // the newest year gets its marker even before its first book
 const yearOf = {}; YEARS.forEach(Y => Y.books.forEach(n => yearOf[n] = Y.y));
 const kind = b => b.tags.includes("Nonfiction") ? "Nonfiction" : "Fiction";
 const gr = b => b.gr || "https://www.goodreads.com/search?q=" + encodeURIComponent(b.t + " " + b.a);
@@ -728,9 +729,9 @@ function fillShelves(){
     if (used + need > inner - frame && at < slots.length - 1) { at++; used = 0; }
     (slots[at].items ||= []).push(item); used += w; };
   SHELF_ORDER.forEach(Y => {
-    put({year:Y.y}, DIV, DIV + bw(Y.books[0]) + 1);   // never leave a divider alone at the end of a shelf
+    put({year:Y.y}, DIV, DIV + (Y.books.length ? bw(Y.books[0]) + 1 : 0));   // never leave a divider alone at the end of a shelf
     Y.books.forEach(k => put({k}, bw(k) + 1)); });
-  if (used + 48 <= inner - frame) slots[at].items.push({end:1});
+  if (used + 48 <= inner - frame && SHELF_ORDER.at(-1).books.length) slots[at].items.push({end:1});
 
   // current reads stand on the next shelf along
   const cw = k => LIB[k].dims[0] * PX, nowGap = 16, soonW = 5.5 * PX;
